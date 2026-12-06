@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuoteFlow｜台灣企業自動報價單與業績儀表板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F2942;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --border: #CBD5E1;
+      --ink: #0F172A;
+      --muted: #475569;
+      --emerald: #059669;
+      --blue: #1D4ED8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .demo-banner {
+      background: #0F172A;
+      color: #E2E8F0;
+      font-size: 0.84rem;
+      padding: 9px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .demo-banner a { color: #93C5FD; font-weight: 700; text-decoration: underline; }
+
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .topbar h1 { font-size: 1.15rem; font-weight: 900; }
+    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 15px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .btn-print { background: var(--emerald); color: #fff; }
+    .btn-csv { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-tab { background: #fff; color: var(--navy); }
+
+    .layout {
+      max-width: 1260px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .panel h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 16px; color: var(--navy); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .items-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 10px;
+    }
+    .items-header h3 { font-size: 0.92rem; font-weight: 800; }
+    .add-item-btn {
+      background: #EFF6FF;
+      color: var(--blue);
+      border: 1px solid #BFDBFE;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1.8fr 0.6fr 0.9fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .item-row input {
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+    .del-btn {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: none;
+      width: 30px;
+      height: 32px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .tax-toggle {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+    }
+
+    /* Right: Tabs (Preview vs Analytics) */
+    .view-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .view-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .view-tab.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Formal A4 Quote Sheet */
+    .quote-sheet {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(15, 41, 66, 0.06);
+    }
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+    .q-title { font-size: 1.5rem; font-weight: 900; color: var(--navy); letter-spacing: 0.08em; }
+    .q-meta { text-align: right; font-size: 0.84rem; color: var(--muted); }
+    .q-client {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #F8FAFC;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+    }
+    .q-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+    }
+    .q-table th, .q-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .q-table th { background: #F1F5F9; text-align: left; font-weight: 700; }
+    .q-table .num { text-align: right; }
+
+    .q-summary {
+      margin-left: auto;
+      width: 240px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+    .q-summary-row { display: flex; justify-content: space-between; }
+    .q-summary-total {
+      border-top: 2px solid var(--navy);
+      padding-top: 8px;
+      margin-top: 4px;
+      font-weight: 900;
+      font-size: 1.08rem;
+      color: var(--navy);
+    }
+    .q-notes {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Analytics Panel */
+    .analytics-panel { display: none; }
+    .analytics-panel.show { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .kpi span { font-size: 0.78rem; color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.25rem; color: var(--navy); }
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      align-items: end;
+      height: 200px;
+      padding: 16px 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar-val { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .bar-fill { width: 100%; max-width: 42px; background: var(--blue); border-radius: 6px 6px 0 0; }
+    .bar-fill.highlight { background: var(--emerald); }
+    .bar-label { font-size: 0.78rem; color: var(--muted); padding-bottom: 6px; }
+
+    @media print {
+      .demo-banner, .topbar, .editor-col, .view-tabs, .analytics-panel { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; }
+      .quote-sheet { border: none; box-shadow: none; padding: 0; display: block !important; }
+      body { background: #fff; }
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <span>展示作品 #3：企業自動化工具 — 自動報價單與營收儀表板</span>
+    <a href="../../index.html">返回澄格軟體開發作品集首頁</a>
+  </div>
+
+  <header class="topbar">
+    <h1>QuoteFlow 企業自動報價系統</h1>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-csv" id="btn-csv">匯出 CSV 明細</button>
+      <button type="button" class="btn btn-print" id="btn-print">列印 / 另存 PDF 報價單</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel editor-col">
+      <h2>1. 填寫客戶與報價項目（即時同步右側）</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="c-name">客戶公司名稱</label>
+          <input id="c-name" type="text" value="晨曦設計有限公司" />
+        </div>
+        <div class="field">
+          <label for="c-taxid">統一編號</label>
+          <input id="c-taxid" type="text" value="84291056" />
+        </div>
+        <div class="field">
+          <label for="c-contact">聯絡窗口</label>
+          <input id="c-contact" type="text" value="王經理" />
+        </div>
+        <div class="field">
+          <label for="q-no">報價單編號</label>
+          <input id="q-no" type="text" value="QF-20261207-01" />
+        </div>
+      </div>
+
+      <div class="items-header">
+        <h3>報價細項</h3>
+        <button type="button" class="add-item-btn" id="add-item">+ 新增項目</button>
+      </div>
+      <div id="items-container"></div>
+
+      <div class="tax-toggle">
+        <label><input type="checkbox" id="include-tax" checked /> 計入 5% 營業稅（台灣公司戶適用）</label>
+      </div>
+    </section>
+
+    <section>
+      <div class="view-tabs">
+        <button type="button" class="view-tab active" data-view="preview">正式報價單預覽（A4）</button>
+        <button type="button" class="view-tab" data-view="analytics">月度業績儀表板</button>
+      </div>
+
+      <div class="quote-sheet" id="view-preview">
+        <div class="q-top">
+          <div>
+            <div class="q-title">報 價 單</div>
+            <div style="font-size:0.84rem;color:#475569;">澄格軟體開發工作室</div>
+          </div>
+          <div class="q-meta">
+            <div>單號：<strong id="p-no"></strong></div>
+            <div>日期：<span id="p-date"></span></div>
+            <div>有效期限：報價日起 14 天</div>
+          </div>
+        </div>
+
+        <div class="q-client">
+          <div>客戶名稱：<strong id="p-client"></strong></div>
+          <div>統一編號：<strong id="p-taxid"></strong></div>
+          <div>聯絡窗口：<span id="p-contact"></span></div>
+          <div>付款條件：簽約 50%／驗收 50%</div>
+        </div>
+
+        <table class="q-table">
+          <thead>
+            <tr>
+              <th>項目說明</th>
+              <th class="num">數量</th>
+              <th class="num">單價</th>
+              <th class="num">小計</th>
+            </tr>
+          </thead>
+          <tbody id="p-tbody"></tbody>
+        </table>
+
+        <div class="q-summary">
+          <div class="q-summary-row"><span>未稅小計</span><span id="p-sub">NT$0</span></div>
+          <div class="q-summary-row"><span>營業稅 (5%)</span><span id="p-tax">NT$0</span></div>
+          <div class="q-summary-row q-summary-total"><span>含稅總計</span><span id="p-total">NT$0</span></div>
+        </div>
+
+        <div class="q-notes">
+          備註：本報價包含上線後 30 天免費除錯保固與完整原始碼交付。確認無誤請簽章回傳即安排排程開發。
+        </div>
+      </div>
+
+      <div class="panel analytics-panel" id="view-analytics">
+        <h2>近 6 個月接案報價與成交分析</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><span>本月預估營收</span><strong id="kpi-rev">NT$142,000</strong></div>
+          <div class="kpi"><span>報價成交率</span><strong>68%</strong></div>
+          <div class="kpi"><span>平均單案金額</span><strong>NT$23,600</strong></div>
+        </div>
+        <div class="chart-bars">
+          <div class="bar-col"><span class="bar-val">6.5萬</span><div class="bar-fill" style="height:45%"></div><span class="bar-label">7月</span></div>
+          <div class="bar-col"><span class="bar-val">8.2萬</span><div class="bar-fill" style="height:58%"></div><span class="bar-label">8月</span></div>
+          <div class="bar-col"><span class="bar-val">9.8萬</span><div class="bar-fill" style="height:68%"></div><span class="bar-label">9月</span></div>
+          <div class="bar-col"><span class="bar-val">11.4萬</span><div class="bar-fill" style="height:80%"></div><span class="bar-label">10月</span></div>
+          <div class="bar-col"><span class="bar-val">12.6萬</span><div class="bar-fill" style="height:88%"></div><span class="bar-label">11月</span></div>
+          <div class="bar-col"><span class="bar-val" id="cur-bar-val">14.2萬</span><div class="bar-fill highlight" style="height:98%"></div><span class="bar-label">本月</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      let items = [
+        { name: '響應式品牌一頁式網站設計與開發', qty: 1, price: 18000 },
+        { name: '線上預約表單串接 Google 試算表', qty: 1, price: 4500 },
+        { name: '客製網域設定與基礎 SEO 優化', qty: 1, price: 3500 },
+      ];
+
+      const container = document.getElementById('items-container');
+      const pTbody = document.getElementById('p-tbody');
+      const taxCheck = document.getElementById('include-tax');
+      const fmt = (n) => 'NT$' + Math.round(n).toLocaleString('zh-TW');
+
+      document.getElementById('p-date').textContent = new Date().toISOString().slice(0, 10);
+
+      function renderPreview() {
+        document.getElementById('p-client').textContent = document.getElementById('c-name').value;
+        document.getElementById('p-taxid').textContent = document.getElementById('c-taxid').value;
+        document.getElementById('p-contact').textContent = document.getElementById('c-contact').value;
+        document.getElementById('p-no').textContent = document.getElementById('q-no').value;
+
+        pTbody.innerHTML = '';
+        let sub = 0;
+        items.forEach((it) => {
+          const line = (Number(it.qty) || 0) * (Number(it.price) || 0);
+          sub += line;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${it.name || '未命名項目'}</td>
+            <td class="num">${it.qty}</td>
+            <td class="num">${fmt(it.price)}</td>
+            <td class="num">${fmt(line)}</td>
+          `;
+          pTbody.appendChild(tr);
+        });
+        const tax = taxCheck.checked ? sub * 0.05 : 0;
+        const total = sub + tax;
+        document.getElementById('p-sub').textContent = fmt(sub);
+        document.getElementById('p-tax').textContent = fmt(tax);
+        document.getElementById('p-total').textContent = fmt(total);
+      }
+
+      function renderEditor() {
+        container.innerHTML = '';
+        items.forEach((it, idx) => {
+          const row = document.createElement('div');
+          row.className = 'item-row';
+          row.innerHTML = `
+            <input type="text" value="${it.name}" placeholder="項目名稱" data-k="name" />
+            <input type="number" min="1" value="${it.qty}" data-k="qty" />
+            <input type="number" min="0" step="500" value="${it.price}" data-k="price" />
+            <button type="button" class="del-btn" aria-label="刪除">×</button>
+          `;
+          row.querySelectorAll('input').forEach((inp) => {
+            inp.addEventListener('input', (e) => {
+              items[idx][e.target.dataset.k] = e.target.value;
+              renderPreview();
+            });
+          });
+          row.querySelector('.del-btn').addEventListener('click', () => {
+            if (items.length > 1) {
+              items.splice(idx, 1);
+              renderEditor();
+              renderPreview();
+            }
+          });
+          container.appendChild(row);
+        });
+      }
+
+      ['c-name', 'c-taxid', 'c-contact', 'q-no'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderPreview);
+      });
+      taxCheck.addEventListener('change', renderPreview);
+
+      document.getElementById('add-item').addEventListener('click', () => {
+        items.push({ name: '額外客製化功能模組', qty: 1, price: 5000 });
+        renderEditor();
+        renderPreview();
+      });
+
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      document.getElementById('btn-csv').addEventListener('click', () => {
+        const rows = [['項目說明', '數量', '單價', '小計']];
+        items.forEach((it) => rows.push([it.name, it.qty, it.price, (Number(it.qty) || 0) * (Number(it.price) || 0)]));
+        const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (document.getElementById('q-no').value || 'quote') + '.csv';
+        a.click();
+      });
+
+      document.querySelectorAll('.view-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.view-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          const v = tab.dataset.view;
+          document.getElementById('view-preview').style.display = v === 'preview' ? 'block' : 'none';
+          document.getElementById('view-analytics').classList.toggle('show', v === 'analytics');
+        });
+      });
+
+      renderEditor();
+      renderPreview();
+    })();
+  </script>
+</body>
+</html>

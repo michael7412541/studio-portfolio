@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMIÈRE 美學沙龍｜LINE 24H 自動預約與 AI 客服系統展示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --plum: #2A1F2D;
+      --plum-soft: #F7F3F8;
+      --accent: #7C3AED;
+      --line-green: #06C755;
+      --line-bg: #849EBC;
+      --line-bubble: #95EC69;
+      --border: #E5E0E8;
+      --ink: #1F1A22;
+      --muted: #645B6A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background: var(--plum-soft);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    button { font: inherit; cursor: pointer; }
+
+    .demo-banner {
+      background: #0F172A;
+      color: #E2E8F0;
+      font-size: 0.84rem;
+      padding: 9px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .demo-banner a { color: #93C5FD; font-weight: 700; text-decoration: underline; }
+
+    .workspace {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 60px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Left: Merchant Info + Live Booking Table */
+    .left-col h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      font-weight: 900;
+      color: var(--plum);
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .lead { color: var(--muted); font-size: 0.98rem; margin-bottom: 24px; }
+
+    .benefits {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .benefit-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .benefit-box strong { display: block; font-size: 0.95rem; color: var(--plum); margin-bottom: 4px; }
+    .benefit-box span { font-size: 0.82rem; color: var(--muted); }
+
+    .dashboard-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(42, 31, 45, 0.06);
+    }
+    .dash-head {
+      background: var(--plum);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dash-head h2 { font-size: 1rem; font-weight: 700; }
+    .live-pill {
+      font-size: 0.76rem;
+      background: rgba(6, 199, 85, 0.2);
+      color: #86EFAC;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .booking-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .booking-table th, .booking-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .booking-table th { background: #FAF8FB; color: var(--muted); font-weight: 700; font-size: 0.82rem; }
+    .booking-table tr.new-row { background: #ECFDF5; animation: flash 1.4s ease; }
+    @keyframes flash {
+      0% { background: #A7F3D0; }
+      100% { background: #ECFDF5; }
+    }
+    .badge-ok {
+      display: inline-block;
+      background: #DCFCE7;
+      color: #166534;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .hint-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #fff;
+      border-left: 4px solid var(--line-green);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .hint-box strong { color: var(--ink); }
+
+    /* Right: Realistic LINE Phone Simulator */
+    .phone-wrap {
+      display: flex;
+      justify-content: center;
+    }
+    .phone {
+      width: 100%;
+      max-width: 390px;
+      background: #111827;
+      border-radius: 34px;
+      padding: 12px;
+      box-shadow: 0 20px 50px rgba(42, 31, 45, 0.22);
+    }
+    .phone-screen {
+      background: var(--line-bg);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 640px;
+    }
+    .line-header {
+      background: #222B38;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .line-header-title { font-weight: 700; font-size: 0.95rem; }
+    .line-header-sub { font-size: 0.72rem; color: #9CA3AF; }
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg { display: flex; flex-direction: column; max-width: 86%; }
+    .msg.bot { align-self: flex-start; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .bubble {
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .msg.bot .bubble { background: #fff; color: #111; border-top-left-radius: 4px; }
+    .msg.user .bubble { background: var(--line-bubble); color: #111; border-top-right-radius: 4px; }
+
+    /* Flex Card inside LINE */
+    .flex-card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      width: 255px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .flex-head {
+      background: var(--plum);
+      color: #fff;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .flex-body { padding: 12px 14px; font-size: 0.82rem; display: grid; gap: 6px; }
+    .flex-row { display: flex; justify-content: space-between; gap: 8px; }
+    .flex-row span { color: #6B7280; }
+    .flex-foot {
+      border-top: 1px solid #E5E7EB;
+      padding: 9px;
+      text-align: center;
+      color: var(--line-green);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    /* Quick Replies */
+    .quick-area {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 10px 12px;
+      border-top: 1px solid #CBD5E1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .quick-btn {
+      background: #fff;
+      border: 1.5px solid var(--line-green);
+      color: #059669;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .quick-btn:hover { background: var(--line-green); color: #fff; }
+
+    /* LINE Rich Menu */
+    .rich-menu {
+      background: #fff;
+      border-top: 1px solid #D1D5DB;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .rich-btn {
+      border: none;
+      border-right: 1px solid #E5E7EB;
+      background: #F9FAFB;
+      padding: 12px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--plum);
+    }
+    .rich-btn:last-child { border-right: none; }
+    .rich-btn:hover { background: #F3E8FF; }
+
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+      .benefits { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <span>展示作品 #2：美業／診所 LINE 24H 自動預約與 AI 客服系統</span>
+    <a href="../../index.html">返回澄格軟體開發作品集首頁</a>
+  </div>
+
+  <main class="workspace">
+    <section class="left-col">
+      <h1>LUMIÈRE 美學沙龍<br />LINE 24 小時自動預約系統</h1>
+      <p class="lead">
+        顧客不用等小編回訊息，直接在 LINE 官方帳號點選服務與時段即可完成預約。預約資料會即時寫入下方店家後台（正式版同步 Google 試算表與日曆），並在預約前一天自動發送提醒。
+      </p>
+
+      <div class="benefits">
+        <div class="benefit-box">
+          <strong>半夜也能接單</strong>
+          <span>免人工值班，自動確認空檔並鎖定時段</span>
+        </div>
+        <div class="benefit-box">
+          <strong>AI 常見問題回覆</strong>
+          <span>價目表、地址、停車資訊一秒自動解答</span>
+        </div>
+        <div class="benefit-box">
+          <strong>大幅降低爽約</strong>
+          <span>預約前 24 小時自動推送 LINE 確認卡片</span>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="dash-head">
+          <h2>店家即時預約後台（與右側 LINE 同步）</h2>
+          <span class="live-pill">● 即時連線中</span>
+        </div>
+        <table class="booking-table">
+          <thead>
+            <tr>
+              <th>顧客</th>
+              <th>預約項目</th>
+              <th>日期與時段</th>
+              <th>狀態</th>
+            </tr>
+          </thead>
+          <tbody id="booking-tbody">
+            <tr>
+              <td>陳怡君</td>
+              <td>法式單色凝膠美甲</td>
+              <td>明天 14:00</td>
+              <td><span class="badge-ok">已確認</span></td>
+            </tr>
+            <tr>
+              <td>張雅婷</td>
+              <td>日式自然嫁接美睫</td>
+              <td>明天 16:30</td>
+              <td><span class="badge-ok">已確認</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="hint-box">
+        <strong>立即試玩：</strong>點擊右側手機內的「我要預約」或下方圖文選單，完成一次預約流程，您會看到新預約<strong>即時出現在上方的店家後台表格中</strong>！
+      </div>
+    </section>
+
+    <section class="phone-wrap" aria-label="LINE 官方帳號互動模擬器">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="line-header">
+            <div>
+              <div class="line-header-title">LUMIÈRE 美學沙龍</div>
+              <div class="line-header-sub">官方帳號・通常立即回覆</div>
+            </div>
+            <button type="button" class="reset-btn" id="reset-chat">重新體驗</button>
+          </div>
+
+          <div class="chat-body" id="chat-body"></div>
+          <div class="quick-area" id="quick-area"></div>
+
+          <div class="rich-menu">
+            <button type="button" class="rich-btn" data-menu="book">立即預約</button>
+            <button type="button" class="rich-btn" data-menu="price">價目表</button>
+            <button type="button" class="rich-btn" data-menu="info">交通與營業</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const chatBody = document.getElementById('chat-body');
+      const quickArea = document.getElementById('quick-area');
+      const tbody = document.getElementById('booking-tbody');
+      const resetBtn = document.getElementById('reset-chat');
+
+      const state = { service: '', price: '', date: '', time: '' };
+
+      function scrollBottom() {
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      function addMsg(sender, text) {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg ' + sender;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerHTML = text;
+        wrap.appendChild(bubble);
+        chatBody.appendChild(wrap);
+        scrollBottom();
+      }
+
+      function addFlexReceipt() {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg bot';
+        wrap.innerHTML = `
+          <div class="flex-card">
+            <div class="flex-head">✓ 預約成功憑證</div>
+            <div class="flex-body">
+              <div class="flex-row"><span>服務項目</span><strong>${state.service}</strong></div>
+              <div class="flex-row"><span>預約日期</span><strong>${state.date}</strong></div>
+              <div class="flex-row"><span>預約時段</span><strong>${state.time}</strong></div>
+              <div class="flex-row"><span>預估費用</span><strong>${state.price}</strong></div>
+              <div class="flex-row"><span>門市地址</span><strong>台北市信義區松菸路 18 號</strong></div>
+            </div>
+            <div class="flex-foot">已同步寫入店家行事曆</div>
+          </div>
+        `;
+        chatBody.appendChild(wrap);
+        scrollBottom();
+
+        // Sync to merchant table
+        const tr = document.createElement('tr');
+        tr.className = 'new-row';
+        tr.innerHTML = `
+          <td>LINE 訪客（您）</td>
+          <td>${state.service}</td>
+          <td>${state.date} ${state.time}</td>
+          <td><span class="badge-ok">LINE 新預約</span></td>
+        `;
+        tbody.prepend(tr);
+      }
+
+      function setQuickReplies(options) {
+        quickArea.innerHTML = '';
+        options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quick-btn';
+          btn.textContent = opt.label;
+          btn.addEventListener('click', opt.onClick);
+          quickArea.appendChild(btn);
+        });
+      }
+
+      function startBooking() {
+        addMsg('user', '我要預約');
+        setTimeout(() => {
+          addMsg('bot', '沒問題！請問這次想預約哪一項服務呢？');
+          setQuickReplies([
+            { label: '凝膠美甲 $1,200', onClick: () => pickService('法式單色凝膠美甲', 'NT$1,200') },
+            { label: '日式美睫 $1,500', onClick: () => pickService('日式自然嫁接美睫', 'NT$1,500') },
+            { label: '深層清粉刺 $1,800', onClick: () => pickService('水飛梭深層護膚', 'NT$1,800') },
+          ]);
+        }, 250);
+      }
+
+      function pickService(name, price) {
+        state.service = name;
+        state.price = price;
+        addMsg('user', name);
+        setTimeout(() => {
+          addMsg('bot', `好的，已選擇「${name}」。請問方便預約哪一天？`);
+          setQuickReplies([
+            { label: '明天（週二）', onClick: () => pickDate('明天') },
+            { label: '後天（週三）', onClick: () => pickDate('後天') },
+            { label: '本週六', onClick: () => pickDate('本週六') },
+          ]);
+        }, 250);
+      }
+
+      function pickDate(date) {
+        state.date = date;
+        addMsg('user', date);
+        setTimeout(() => {
+          addMsg('bot', `查詢到 ${date} 目前還有以下空檔，請直接點選：`);
+          setQuickReplies([
+            { label: '11:00', onClick: () => pickTime('11:00') },
+            { label: '15:00', onClick: () => pickTime('15:00') },
+            { label: '19:00', onClick: () => pickTime('19:00') },
+          ]);
+        }, 250);
+      }
+
+      function pickTime(time) {
+        state.time = time;
+        addMsg('user', time);
+        setTimeout(() => {
+          addMsg('bot', '已完成預約！以下是您的專屬預約卡片，預約前一天系統會自動傳訊提醒您：');
+          addFlexReceipt();
+          setQuickReplies([
+            { label: '再預約一筆', onClick: startBooking },
+            { label: '查看價目表', onClick: showPrices },
+          ]);
+        }, 300);
+      }
+
+      function showPrices() {
+        addMsg('user', '想看價目表');
+        setTimeout(() => {
+          addMsg('bot', '<strong>LUMIÈRE 熱門項目價目：</strong><br/>• 法式單色凝膠美甲：NT$1,200<br/>• 日式自然嫁接美睫：NT$1,500<br/>• 水飛梭深層護膚：NT$1,800<br/>首次預約加贈免費卸甲喔！');
+          setQuickReplies([{ label: '立即預約時段', onClick: startBooking }]);
+        }, 250);
+      }
+
+      function showInfo() {
+        addMsg('user', '請問地址與營業時間？');
+        setTimeout(() => {
+          addMsg('bot', '<strong>門市資訊：</strong><br/>地址：台北市信義區松菸路 18 號 2 樓（捷運國父紀念館站步行 4 分鐘）<br/>時間：週二至週日 11:00 – 21:00');
+          setQuickReplies([{ label: '立即預約時段', onClick: startBooking }]);
+        }, 250);
+      }
+
+      function initChat() {
+        chatBody.innerHTML = '';
+        addMsg('bot', '歡迎來到 LUMIÈRE 美學沙龍！我是 24H 預約小幫手，請問今天想了解什麼呢？');
+        setQuickReplies([
+          { label: '我要預約', onClick: startBooking },
+          { label: '查看價目表', onClick: showPrices },
+          { label: '交通與營業', onClick: showInfo },
+        ]);
+      }
+
+      document.querySelectorAll('[data-menu]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.menu;
+          if (act === 'book') startBooking();
+          if (act === 'price') showPrices();
+          if (act === 'info') showInfo();
+        });
+      });
+
+      resetBtn.addEventListener('click', initChat);
+      initChat();
+    })();
+  </script>
+</body>
+</html>

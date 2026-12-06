@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>澄格軟體開發｜一頁式網站、LINE Bot、企業自動化工具接案作品集</title>
+  <meta name="description" content="專注高轉換一頁式形象網站、LINE 官方帳號預約機器人與企業自動化工具開發。快速交付、透明報價、完整售後支援。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-soft: #EFF6FF;
+      --border: #E2E8F0;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --radius: 12px;
+      --max-w: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Noto Sans TC", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .nav-cta:hover { background: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 88% 12%, rgba(29, 78, 216, 0.07), transparent 42%),
+        var(--bg);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+      max-width: 17ch;
+    }
+    .hero-desc {
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+      max-width: 52ch;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 13px 24px;
+      border-radius: 9px;
+      font-weight: 700;
+      border: 1px solid var(--accent);
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      padding: 13px 24px;
+      border-radius: 9px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      transition: border-color 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--ink); }
+
+    .hero-guarantees {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .guarantee-item strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .guarantee-item span {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Estimator Widget */
+    .estimator {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+    }
+    .estimator-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+    .estimator-head h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .estimator-head span {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+    .est-group { margin-bottom: 18px; }
+    .est-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .est-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .est-opt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .est-opt[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .est-opt-title { font-weight: 700; font-size: 0.92rem; }
+    .est-opt-price { font-size: 0.85rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+    .est-addons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .addon-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .addon-chip[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .est-result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #0F172A;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .est-result-label { font-size: 0.8rem; color: #94A3B8; }
+    .est-result-price {
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .est-result-time {
+      text-align: right;
+      font-size: 0.85rem;
+      color: #CBD5E1;
+    }
+    .est-result-time strong { display: block; color: #fff; font-size: 0.98rem; }
+
+    /* Sections */
+    section.block { padding: 76px 0; }
+    section.block-alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-head {
+      max-width: 62ch;
+      margin-bottom: 40px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .section-head p { color: var(--ink-muted); font-size: 1rem; }
+
+    /* Portfolio Showcase */
+    .demo-list {
+      display: grid;
+      gap: 28px;
+    }
+    .demo-row {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .demo-visual {
+      min-height: 290px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .demo-visual.theme-roastery {
+      background: linear-gradient(145deg, #14261C 0%, #203D2D 100%);
+      color: #F3F6F3;
+    }
+    .demo-visual.theme-salon {
+      background: linear-gradient(145deg, #2A1F2D 0%, #443149 100%);
+      color: #FAF7FA;
+    }
+    .demo-visual.theme-quote {
+      background: linear-gradient(145deg, #0F2942 0%, #1B4268 100%);
+      color: #F8FAFC;
+    }
+    .demo-mock-window {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 16px;
+      backdrop-filter: blur(6px);
+    }
+    .mock-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mock-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .mock-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+    .mock-sub { font-size: 0.86rem; opacity: 0.82; }
+    .demo-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .demo-tag {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      font-weight: 500;
+    }
+
+    .demo-body {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .demo-category {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .demo-body h3 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .demo-body p {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .demo-features {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .demo-features li::before {
+      content: "✓ ";
+      color: var(--success);
+      font-weight: 800;
+    }
+    .demo-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .demo-price {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+    .demo-price strong {
+      display: block;
+      color: var(--ink);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Process */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .step-num {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .step-card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
+    .step-card p { font-size: 0.9rem; color: var(--ink-muted); }
+
+    /* Contact / CTA */
+    .contact-box {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 18px;
+      padding: 44px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .contact-box h2 {
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .contact-box p { color: #CBD5E1; font-size: 0.98rem; }
+    .contact-panel {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 22px;
+      display: grid;
+      gap: 12px;
+    }
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+    .contact-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .contact-row span { color: #94A3B8; }
+
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid, .demo-row, .contact-box { grid-template-columns: 1fr; }
+      .process-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .hero-guarantees, .process-grid { grid-template-columns: 1fr; }
+      .contact-box { padding: 28px 22px; }
+      .demo-body { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">C</span>
+        <span>澄格軟體開發</span>
+      </a>
+      <nav class="nav-links" aria-label="主導覽">
+        <a href="#demos">互動作品集</a>
+        <a href="#process">合作流程</a>
+        <a href="#contact">預約詢價</a>
+      </nav>
+      <a href="#contact" class="nav-cta">討論您的專案</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            本月開放接案中・最快 5 個工作天交付
+          </div>
+          <h1>把您的商業需求，變成穩定上線的數位工具</h1>
+          <p class="hero-desc">
+            專注協助台灣中小企業、個人品牌與實體店家打造高轉換一頁式網站、LINE 官方帳號預約系統與內部營運自動化工具。沒有冗長溝通與隱藏月費，直接交付可運作的成品。
+          </p>
+          <div class="hero-actions">
+            <a href="#demos" class="btn-primary">試用 3 個互動作品</a>
+            <a href="#process" class="btn-secondary">了解合作流程</a>
+          </div>
+          <div class="hero-guarantees">
+            <div class="guarantee-item">
+              <strong>5–14 天快速上線</strong>
+              <span>確認規格後即刻動工</span>
+            </div>
+            <div class="guarantee-item">
+              <strong>原始碼完整交付</strong>
+              <span>不綁架主機與帳號權限</span>
+            </div>
+            <div class="guarantee-item">
+              <strong>30 天免費除錯</strong>
+              <span>上線後安心營運無後顧之憂</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="estimator" aria-label="快速專案預算試算器">
+          <div class="estimator-head">
+            <h2>快速專案預算試算</h2>
+            <span>即時預估工期與行情</span>
+          </div>
+
+          <div class="est-group">
+            <span class="est-label">1. 選擇主要開發項目</span>
+            <div class="est-options" role="group" aria-label="開發項目">
+              <button type="button" class="est-opt" data-type="landing" data-price="15000" data-days="5" aria-pressed="true">
+                <span class="est-opt-title">高轉換一頁式品牌網站</span>
+                <span class="est-opt-price">NT$15,000 起</span>
+              </button>
+              <button type="button" class="est-opt" data-type="linebot" data-price="25000" data-days="10" aria-pressed="false">
+                <span class="est-opt-title">LINE 預約／AI 客服機器人</span>
+                <span class="est-opt-price">NT$25,000 起</span>
+              </button>
+              <button type="button" class="est-opt" data-type="automation" data-price="12000" data-days="7" aria-pressed="false">
+                <span class="est-opt-title">企業自動化工具／爬蟲報表</span>
+                <span class="est-opt-price">NT$12,000 起</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="est-group">
+            <span class="est-label">2. 選配功能（可複選）</span>
+            <div class="est-addons" role="group" aria-label="選配功能">
+              <button type="button" class="addon-chip" data-price="4000" data-days="2" aria-pressed="false">+ 表單串接 Google Sheet</button>
+              <button type="button" class="addon-chip" data-price="6000" data-days="3" aria-pressed="false">+ 客製網域與 SEO 設定</button>
+              <button type="button" class="addon-chip" data-price="8000" data-days="4" aria-pressed="false">+ 簡易後台管理介面</button>
+              <button type="button" class="addon-chip" data-price="5000" data-days="2" aria-pressed="false">+ PDF 報表／匯出功能</button>
+            </div>
+          </div>
+
+          <div class="est-result" aria-live="polite">
+            <div>
+              <div class="est-result-label">參考預估報價</div>
+              <div class="est-result-price" id="est-total">NT$15,000</div>
+            </div>
+            <div class="est-result-time">
+              預計工期
+              <strong id="est-days">約 5 個工作天</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="demos" class="block">
+      <div class="container">
+        <div class="section-head">
+          <h2>精選可互動展示作品</h2>
+          <p>以下三個作品皆為完整可操作的前端與系統雛形，點擊即可直接體驗介面、互動流程與響應式排版。</p>
+        </div>
+
+        <div class="demo-list">
+          <!-- Demo 1 -->
+          <article class="demo-row">
+            <div class="demo-visual theme-roastery">
+              <div class="demo-mock-window">
+                <div class="mock-dots"><span></span><span></span><span></span></div>
+                <div class="mock-title">霧嶺焙所 Wuling Coffee</div>
+                <div class="mock-sub">台灣高山精品咖啡烘焙品牌・一頁式形象與預約品飲官網</div>
+              </div>
+              <div class="demo-tag-row">
+                <span class="demo-tag">RWD 手機優先</span>
+                <span class="demo-tag">商品篩選互動</span>
+                <span class="demo-tag">線上預約彈窗</span>
+                <span class="demo-tag">零月費靜態託管</span>
+              </div>
+            </div>
+            <div class="demo-body">
+              <div>
+                <div class="demo-category">作品類型：品牌一頁式形象網站</div>
+                <h3>霧嶺焙所 — 精品咖啡品牌官網</h3>
+                <p>專為餐飲、選物、課程與個人品牌設計的高質感一頁式官網。強化品牌故事、清楚呈現主打品項，並引導訪客直接完成預約或下單詢問。</p>
+                <ul class="demo-features">
+                  <li>支援焙度篩選（淺焙／中淺焙／中深焙）與風味標籤展示</li>
+                  <li>內建品飲預約表單與即時輸入驗證</li>
+                  <li>可部署於 Vercel / Cloudflare，主機年費為 0 元</li>
+                </ul>
+              </div>
+              <div class="demo-footer">
+                <div class="demo-price">
+                  同等級開發行情
+                  <strong>NT$12,000 ～ NT$30,000</strong>
+                </div>
+                <a href="./demos/artisan-roastery/index.html" class="btn-primary">開啟互動展示</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Demo 2 -->
+          <article class="demo-row">
+            <div class="demo-visual theme-salon">
+              <div class="demo-mock-window">
+                <div class="mock-dots"><span></span><span></span><span></span></div>
+                <div class="mock-title">LUMIÈRE 美學沙龍 LINE 預約系統</div>
+                <div class="mock-sub">LINE 官方帳號即時互動預約＋AI 常見問題自動回覆＋商家即時排程看板</div>
+              </div>
+              <div class="demo-tag-row">
+                <span class="demo-tag">LINE 互動模擬器</span>
+                <span class="demo-tag">Flex Message 憑證</span>
+                <span class="demo-tag">即時同步後台</span>
+              </div>
+            </div>
+            <div class="demo-body">
+              <div>
+                <div class="demo-category">作品類型：LINE Bot 預約與客服系統</div>
+                <h3>LUMIÈRE — 美業 LINE 24H 自動預約系統</h3>
+                <p>解決美業、診所、家教與餐飲業半夜漏接訊息的痛點。顧客在 LINE 裡點選服務與時段即可完成預約，商家後台即時更新名單。</p>
+                <ul class="demo-features">
+                  <li>右側手機可直接體驗完整 LINE 預約與價目查詢流程</li>
+                  <li>預約送出後即時產出 LINE 確認卡片並同步至左側店家後台</li>
+                  <li>可實際串接 LINE Messaging API 與 Google 日曆／試算表</li>
+                </ul>
+              </div>
+              <div class="demo-footer">
+                <div class="demo-price">
+                  同等級開發行情
+                  <strong>NT$20,000 ～ NT$50,000</strong>
+                </div>
+                <a href="./demos/salon-booking-bot/index.html" class="btn-primary">開啟互動展示</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Demo 3 -->
+          <article class="demo-row">
+            <div class="demo-visual theme-quote">
+              <div class="demo-mock-window">
+                <div class="mock-dots"><span></span><span></span><span></span></div>
+                <div class="mock-title">QuoteFlow 企業報價單與業績工具</div>
+                <div class="mock-sub">自動計算 5% 營業稅、一鍵列印正式 PDF 報價單、CSV 匯出與月度業績圖表</div>
+              </div>
+              <div class="demo-tag-row">
+                <span class="demo-tag">即時 A4 報價預覽</span>
+                <span class="demo-tag">一鍵列印 PDF</span>
+                <span class="demo-tag">CSV 資料匯出</span>
+                <span class="demo-tag">業績視覺化圖表</span>
+              </div>
+            </div>
+            <div class="demo-body">
+              <div>
+                <div class="demo-category">作品類型：企業內部工具／流程自動化</div>
+                <h3>QuoteFlow — 自動報價單與營收儀表板</h3>
+                <p>取代繁瑣易錯的手動 Word / Excel 報價流程。業務填寫項目後自動試算稅額與折扣，即時產出符合台灣企業格式的正式報價單。</p>
+                <ul class="demo-features">
+                  <li>動態新增／刪除報價細項，自動計算未稅、5% 營業稅與總計</li>
+                  <li>內建列印專用排版（可直接另存為正式 PDF 寄給客戶）</li>
+                  <li>支援一鍵匯出 CSV 並切換檢視月度接案營收趨勢圖</li>
+                </ul>
+              </div>
+              <div class="demo-footer">
+                <div class="demo-price">
+                  同等級開發行情
+                  <strong>NT$10,000 ～ NT$30,000</strong>
+                </div>
+                <a href="./demos/biz-automation-dashboard/index.html" class="btn-primary">開啟互動展示</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="process" class="block block-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>透明清楚的 4 步驟合作流程</h2>
+          <p>每個階段都有明確交付物，確認滿意再往下進行，讓預算與時間完全可控。</p>
+        </div>
+        <div class="process-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>需求確認與報價</h3>
+            <p>提供參考範例與核心功能清單，24 小時內回覆書面報價單、預計工期與交付項目。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>簽約訂金與雛形</h3>
+            <p>確認合作後收取 50% 訂金，2～3 天內提供第一版可點擊的線上預覽網址確認方向。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>開發整合與微調</h3>
+            <p>完成互動功能、手機版調校與資料串接，包含 2 次免費細節修改確保符合期待。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <h3>驗收上線與保固</h3>
+            <p>驗收通過後結清尾款，交付完整原始碼並協助部署上線，享 30 天免費除錯保固。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="block">
+      <div class="container">
+        <div class="contact-box">
+          <div>
+            <h2>準備好開始您的專案了嗎？</h2>
+            <p>歡迎透過 PRO360 達人網私訊或直接聯繫，簡單告訴我您想做的類型與預算範圍，我會為您規劃最省時省錢的實作方案。</p>
+          </div>
+          <div class="contact-panel">
+            <div class="contact-row">
+              <span>接案平台</span>
+              <strong>PRO360 達人網（認證專家）</strong>
+            </div>
+            <div class="contact-row">
+              <span>聯絡信箱</span>
+              <strong>hello@your-studio.tw</strong>
+            </div>
+            <div class="contact-row">
+              <span>LINE 諮詢</span>
+              <strong>@your-line-id</strong>
+            </div>
+            <div class="contact-row">
+              <span>回覆時間</span>
+              <strong>每日 09:00 – 22:00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 澄格軟體開發 Cheng Studio. 保留所有權利。</span>
+      <span>本作品集展示專案皆支援桌面與行動裝置瀏覽</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const typeButtons = document.querySelectorAll('.est-opt');
+      const addonButtons = document.querySelectorAll('.addon-chip');
+      const totalEl = document.getElementById('est-total');
+      const daysEl = document.getElementById('est-days');
+
+      function updateEstimate() {
+        let price = 0;
+        let days = 0;
+        typeButtons.forEach((btn) => {
+          if (btn.getAttribute('aria-pressed') === 'true') {
+            price += Number(btn.dataset.price);
+            days += Number(btn.dataset.days);
+          }
+        });
+        addonButtons.forEach((btn) => {
+          if (btn.getAttribute('aria-pressed') === 'true') {
+            price += Number(btn.dataset.price);
+            days += Number(btn.dataset.days);
+          }
+        });
+        totalEl.textContent = 'NT$' + price.toLocaleString('zh-TW');
+        daysEl.textContent = '約 ' + days + ' 個工作天';
+      }
+
+      typeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          typeButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', 'true');
+          updateEstimate();
+        });
+      });
+
+      addonButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pressed = btn.getAttribute('aria-pressed') === 'true';
+          btn.setAttribute('aria-pressed', String(!pressed));
+          updateEstimate();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
