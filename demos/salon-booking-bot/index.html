@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUMIÈRE 美學沙龍｜LINE 24H 自動預約與 AI 客服系統展示</title>
+  <title>VELOURA 柔光美學示範館｜LINE 24H 自動預約與 AI 客服系統展示</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -306,7 +306,7 @@
 
   <main class="workspace">
     <section class="left-col">
-      <h1>LUMIÈRE 美學沙龍<br />LINE 24 小時自動預約系統</h1>
+      <h1>VELOURA 柔光美學示範館<br />LINE 24 小時自動預約系統</h1>
       <p class="lead">
         顧客不用等小編回訊息，直接在 LINE 官方帳號點選服務與時段即可完成預約。預約資料會即時寫入下方店家後台（正式版同步 Google 試算表與日曆），並在預約前一天自動發送提醒。
       </p>
@@ -367,7 +367,7 @@
         <div class="phone-screen">
           <div class="line-header">
             <div>
-              <div class="line-header-title">LUMIÈRE 美學沙龍</div>
+              <div class="line-header-title">VELOURA 柔光美學（示範帳號）</div>
               <div class="line-header-sub">官方帳號・通常立即回覆</div>
             </div>
             <button type="button" class="reset-btn" id="reset-chat">重新體驗</button>
@@ -417,7 +417,7 @@
         if (sender === 'bot') {
           const av = document.createElement('div');
           av.className = 'bot-avatar';
-          av.textContent = 'L';
+          av.textContent = 'V';
           row.appendChild(av);
         }
 
@@ -447,7 +447,7 @@
               <div class="flex-row"><span>預約日期</span><strong>${state.date}</strong></div>
               <div class="flex-row"><span>預約時段</span><strong>${state.time}</strong></div>
               <div class="flex-row"><span>預估費用</span><strong>${state.price}</strong></div>
-              <div class="flex-row"><span>門市地址</span><strong>台北市信義區松菸路 18 號</strong></div>
+              <div class="flex-row"><span>門市地址</span><strong>範例市示範區美學路 88 號（虛擬展示）</strong></div>
             </div>
             <div class="flex-foot">已同步寫入店家行事曆</div>
           </div>
@@ -534,7 +534,7 @@
       function showPrices() {
         addMsg('user', '想看價目表');
         setTimeout(() => {
-          addMsg('bot', '<strong>LUMIÈRE 熱門項目價目：</strong><br/>• 法式單色凝膠美甲：NT$1,200<br/>• 日式自然嫁接美睫：NT$1,500<br/>• 水飛梭深層護膚：NT$1,800<br/>首次預約加贈免費卸甲喔！');
+          addMsg('bot', '<strong>VELOURA 熱門項目價目（概念展示）：</strong><br/>• 法式單色凝膠美甲：NT$1,200<br/>• 日式自然嫁接美睫：NT$1,500<br/>• 水飛梭深層護膚：NT$1,800<br/>首次預約加贈免費卸甲喔！');
           setQuickReplies([{ label: '立即預約時段', onClick: startBooking }]);
         }, 250);
       }
@@ -542,14 +542,14 @@
       function showInfo() {
         addMsg('user', '請問地址與營業時間？');
         setTimeout(() => {
-          addMsg('bot', '<strong>門市資訊：</strong><br/>地址：台北市信義區松菸路 18 號 2 樓（捷運國父紀念館站步行 4 分鐘）<br/>時間：週二至週日 11:00 – 21:00');
+          addMsg('bot', '<strong>門市資訊（概念展示用虛擬地址）：</strong><br/>地址：範例市示範區美學路 88 號 2 樓<br/>時間：週二至週日 11:00 – 21:00');
           setQuickReplies([{ label: '立即預約時段', onClick: startBooking }]);
         }, 250);
       }
 
       function initChat() {
         chatBody.innerHTML = '';
-        addMsg('bot', '歡迎來到 LUMIÈRE 美學沙龍！我是 24H 預約小幫手，請問今天想了解什麼呢？');
+        addMsg('bot', '歡迎來到 VELOURA 柔光美學示範館（虛構概念品牌）！我是 24H 預約小幫手，請問今天想了解什麼呢？');
         setQuickReplies([
           { label: '我要預約', onClick: startBooking },
           { label: '查看價目表', onClick: showPrices },
