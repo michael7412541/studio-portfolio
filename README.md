@@ -4,10 +4,13 @@
 
 ## 專案結構
 
-- `index.html` — 接案工作室總首頁（含即時專案預算試算器、作品展示、合作流程）
-- `demos/artisan-roastery/index.html` — **Demo #1**：品牌一頁式形象官網（霧嶺焙所精品咖啡，含焙度篩選與預約彈窗）
-- `demos/salon-booking-bot/index.html` — **Demo #2**：LINE 24H 自動預約與 AI 客服互動模擬器（LUMIÈRE 美學沙龍，右側手機預約即時同步至左側店家後台）
-- `demos/biz-automation-dashboard/index.html` — **Demo #3**：企業自動報價單與營收儀表板（QuoteFlow，支援即時 A4 報價預覽、5% 營業稅試算、列印 PDF、匯出 CSV）
+- `index.html` — 接案工作室總首頁（含即時專案預算試算器、分類篩選與 6 個即時縮放預覽）
+- `demos/artisan-roastery/index.html` — **Demo #1**：品牌一頁式形象官網（霧嶺焙所精品咖啡，含自然光實景圖、焙度篩選與預約彈窗）
+- `demos/salon-booking-bot/index.html` — **Demo #2**：LINE 24H 自動預約與 AI 客服模擬器（LUMIÈRE 美學沙龍，右側預約即時同步左側後台）
+- `demos/biz-automation-dashboard/index.html` — **Demo #3**：企業自動報價單與營收儀表板（QuoteFlow，含 5% 營業稅、電子報價章、列印 PDF、匯出 CSV）
+- `demos/dental-clinic/index.html` — **Demo #4**：診所專業形象官網與門診時刻表（沐森牙醫，含醫師時段高亮篩選與初診線上掛號）
+- `demos/qr-ordering/index.html` — **Demo #5**：免抽成手機 QR 掃碼點餐系統（禾木茶飲，含甜度冰塊加料客製、購物車與取餐號碼牌）
+- `demos/renovation-estimator/index.html` — **Demo #6**：30 秒線上裝潢預算試算與名單收集頁（筑居空間設計，含屋況/坪數/工程項即時估價）
 
 ## 3 分鐘免費上線（GitHub Pages）
 

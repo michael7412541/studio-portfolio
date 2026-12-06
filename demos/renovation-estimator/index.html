@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>筑居空間設計｜30 秒室內裝潢預算試算與免費丈量預約</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F3EF;
+      --surface: #FFFFFF;
+      --ink: #27272A;
+      --muted: #52525B;
+      --brass: #92400E;
+      --brass-soft: #FEF3C7;
+      --border: #D4D4D8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      font-variant-numeric: tabular-nums;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .floating-back {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.88);
+      color: #F8FAFC;
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+    .head-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { font-weight: 900; font-size: 1.1rem; letter-spacing: 0.04em; }
+    .head-note { font-size: 0.85rem; color: var(--muted); }
+
+    .wrap {
+      max-width: 1060px;
+      margin: 36px auto 72px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    h1 { font-size: 1.75rem; line-height: 1.3; margin-bottom: 8px; }
+    .intro { color: var(--muted); font-size: 0.94rem; margin-bottom: 24px; }
+
+    .step { margin-bottom: 24px; }
+    .step-label { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; display: block; }
+
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .radio-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 12px 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .radio-btn strong { display: block; font-size: 0.92rem; }
+    .radio-btn span { font-size: 0.78rem; color: var(--muted); }
+    .radio-btn.on { border-color: var(--brass); background: var(--brass-soft); }
+
+    .slider-row { display: flex; align-items: center; gap: 14px; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--brass); }
+    .ping-val { font-size: 1.25rem; font-weight: 900; color: var(--brass); min-width: 72px; text-align: right; }
+
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .check-item input { margin-right: 8px; accent-color: var(--brass); }
+    .check-item span.cost { color: var(--muted); font-size: 0.8rem; }
+
+    /* Right Result + Lead Form */
+    .result-card {
+      background: #27272A;
+      color: #FAF9F6;
+      border-radius: 12px;
+      padding: 28px;
+      position: sticky;
+      top: 20px;
+    }
+    .res-label { font-size: 0.84rem; color: #A1A1AA; }
+    .res-total { font-size: 2rem; font-weight: 900; margin: 4px 0 6px; color: #FDE68A; }
+    .res-per { font-size: 0.88rem; color: #D4D4D8; margin-bottom: 18px; }
+
+    .breakdown {
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 14px 0;
+      margin-bottom: 20px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .bk-row { display: flex; justify-content: space-between; }
+    .bk-row span { color: #D4D4D8; }
+
+    .lead-form h2 { font-size: 1rem; margin-bottom: 10px; }
+    .lead-form input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .lead-form input::placeholder { color: #A1A1AA; }
+    .lead-btn {
+      width: 100%;
+      background: #D97706;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .lead-ok {
+      display: none;
+      margin-top: 12px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid #34D399;
+      color: #A7F3D0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 860px) {
+      .wrap, .radio-grid, .check-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="floating-back">返回作品集</a>
+
+  <header>
+    <div class="head-inner">
+      <div class="brand">筑居空間設計 ZHUJU INTERIOR</div>
+      <div class="head-note">雙北・桃園免費現場丈量｜公開透明裝修試算</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>30 秒試算您的室內裝潢預算</h1>
+      <p class="intro">依據台灣雙北常見施工行情即時估算，幫助您在找設計師前先掌握合理預算區間。</p>
+
+      <div class="step">
+        <span class="step-label">1. 選擇屋況類型</span>
+        <div class="radio-grid" id="house-type">
+          <button type="button" class="radio-btn on" data-base="38000">
+            <strong>新成屋</strong>
+            <span>約 3.8 萬／坪起</span>
+          </button>
+          <button type="button" class="radio-btn" data-base="58000">
+            <strong>中古屋（10–20年）</strong>
+            <span>約 5.8 萬／坪起</span>
+          </button>
+          <button type="button" class="radio-btn" data-base="82000">
+            <strong>老屋翻新（20年以上）</strong>
+            <span>約 8.2 萬／坪起</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="step-label">2. 室內實際施作坪數</span>
+        <div class="slider-row">
+          <input type="range" id="ping-slider" min="10" max="55" value="24" />
+          <div class="ping-val"><span id="ping-text">24</span> 坪</div>
+        </div>
+      </div>
+
+      <div class="step" style="margin-bottom:0;">
+        <span class="step-label">3. 勾選加強工程項目</span>
+        <div class="check-grid" id="addons">
+          <label class="check-item"><span><input type="checkbox" data-perping="6500" checked /> 超耐磨木地板</span><span class="cost">+6.5千/坪</span></label>
+          <label class="check-item"><span><input type="checkbox" data-flat="120000" checked /> 客廳與臥室系統櫃</span><span class="cost">+12萬</span></label>
+          <label class="check-item"><span><input type="checkbox" data-flat="160000" /> 全室水電管線重拉</span><span class="cost">+16萬</span></label>
+          <label class="check-item"><span><input type="checkbox" data-flat="140000" /> 衛浴翻新（每間）</span><span class="cost">+14萬</span></label>
+          <label class="check-item"><span><input type="checkbox" data-flat="110000" /> 廚具與中島規劃</span><span class="cost">+11萬</span></label>
+          <label class="check-item"><span><input type="checkbox" data-perping="4500" /> 造型天花板與間接照明</span><span class="cost">+4.5千/坪</span></label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="result-card">
+      <div class="res-label">預估總裝修預算區間</div>
+      <div class="res-total" id="res-total">118 萬 ～ 136 萬</div>
+      <div class="res-per" id="res-per">平均單坪約 NT$52,000（含設計與監工）</div>
+
+      <div class="breakdown">
+        <div class="bk-row"><span>基礎工程估價</span><strong id="bk-base">91.2 萬</strong></div>
+        <div class="bk-row"><span>選配加強項目</span><strong id="bk-addon">27.6 萬</strong></div>
+        <div class="bk-row"><span>預計施工週期</span><strong id="bk-weeks">約 8 ～ 10 週</strong></div>
+      </div>
+
+      <form class="lead-form" id="lead-form">
+        <h2>寄送完整明細並預約免費丈量</h2>
+        <input type="text" id="l-name" placeholder="您的稱呼（例如：陳先生）" required />
+        <input type="tel" id="l-phone" placeholder="聯絡電話或 LINE ID" required />
+        <button type="submit" class="lead-btn">免費取得詳細估價單</button>
+        <div class="lead-ok" id="lead-ok"></div>
+      </form>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      let basePerPing = 38000;
+      const slider = document.getElementById('ping-slider');
+      const pingText = document.getElementById('ping-text');
+
+      function calc() {
+        const ping = Number(slider.value);
+        pingText.textContent = ping;
+
+        const base = ping * basePerPing;
+        let addon = 0;
+        document.querySelectorAll('#addons input:checked').forEach((chk) => {
+          if (chk.dataset.perping) addon += Number(chk.dataset.perping) * ping;
+          if (chk.dataset.flat) addon += Number(chk.dataset.flat);
+        });
+
+        const mid = base + addon;
+        const low = Math.round((mid * 0.93) / 10000);
+        const high = Math.round((mid * 1.08) / 10000);
+        const perPing = Math.round(mid / ping / 1000) * 1000;
+        const weeks = basePerPing >= 80000 ? '約 12 ～ 16 週' : basePerPing >= 55000 ? '約 10 ～ 12 週' : '約 6 ～ 8 週';
+
+        document.getElementById('res-total').textContent = `${low} 萬 ～ ${high} 萬`;
+        document.getElementById('res-per').textContent = `平均單坪約 NT$${perPing.toLocaleString('zh-TW')}（含基礎監工）`;
+        document.getElementById('bk-base').textContent = (base / 10000).toFixed(1) + ' 萬';
+        document.getElementById('bk-addon').textContent = (addon / 10000).toFixed(1) + ' 萬';
+        document.getElementById('bk-weeks').textContent = weeks;
+      }
+
+      document.querySelectorAll('#house-type .radio-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#house-type .radio-btn').forEach((b) => b.classList.remove('on'));
+          btn.classList.add('on');
+          basePerPing = Number(btn.dataset.base);
+          calc();
+        });
+      });
+
+      slider.addEventListener('input', calc);
+      document.querySelectorAll('#addons input').forEach((chk) => chk.addEventListener('change', calc));
+
+      document.getElementById('lead-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('l-name').value.trim();
+        const ok = document.getElementById('lead-ok');
+        ok.textContent = `${name} 您好！已將本次 ${slider.value} 坪試算結果紀錄，設計師將於 24 小時內與您聯繫。`;
+        ok.style.display = 'block';
+        e.target.reset();
+      });
+
+      calc();
+    })();
+  </script>
+</body>
+</html>

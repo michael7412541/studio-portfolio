@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>禾木茶飲｜免抽成手機掃碼線上點餐系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --amber: #B45309;
+      --amber-dark: #92400E;
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --ink: #292524;
+      --muted: #78716C;
+      --border: #E7E5E4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding-bottom: 92px;
+      font-variant-numeric: tabular-nums;
+    }
+    button { font: inherit; cursor: pointer; }
+
+    .floating-back {
+      position: fixed;
+      left: 18px;
+      bottom: 84px;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.88);
+      color: #F8FAFC;
+      font-size: 0.78rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      min-height: 100vh;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .shop-header {
+      background: #292524;
+      color: #FAF8F5;
+      padding: 24px 20px;
+    }
+    .shop-header h1 { font-size: 1.35rem; font-weight: 900; margin-bottom: 4px; }
+    .shop-meta { font-size: 0.84rem; color: #D6D3D1; display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      overflow-x: auto;
+    }
+    .cat-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+    .cat-btn.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+
+    .menu-list { padding: 16px; display: grid; gap: 12px; }
+    .menu-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: #fff;
+    }
+    .menu-card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 3px; }
+    .menu-desc { font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+    .menu-price { font-weight: 900; color: var(--amber-dark); font-size: 0.98rem; }
+    .pick-btn {
+      background: var(--amber);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .pick-btn:hover { background: var(--amber-dark); }
+
+    /* Bottom Cart Bar */
+    .cart-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 14px;
+      width: calc(100% - 28px);
+      max-width: 748px;
+      background: #292524;
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      z-index: 40;
+    }
+    .cart-summary { font-size: 0.9rem; }
+    .cart-summary strong { font-size: 1.05rem; margin-left: 6px; }
+    .checkout-btn {
+      background: var(--amber);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .checkout-btn:disabled { background: #57534E; cursor: not-allowed; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-bg.open { display: grid; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 14px;
+      padding: 22px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 14px; }
+    .opt-group { margin-bottom: 14px; }
+    .opt-label { font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 7px; display: block; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+    }
+    .chip.on { background: var(--amber); color: #fff; border-color: var(--amber); font-weight: 700; }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-cancel {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+    .btn-confirm {
+      flex: 2;
+      background: var(--amber);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .cart-items { display: grid; gap: 10px; margin-bottom: 14px; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      font-size: 0.88rem;
+    }
+    .cart-item small { display: block; color: var(--muted); font-size: 0.78rem; }
+    .ticket {
+      background: #FEF3C7;
+      border: 1px dashed var(--amber);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+    }
+    .ticket-num { font-size: 2rem; font-weight: 900; color: var(--amber-dark); margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="floating-back">返回作品集</a>
+
+  <div class="app-shell">
+    <header class="shop-header">
+      <h1>禾木手作茶飲（台北大安店）</h1>
+      <div class="shop-meta">
+        <span>掃碼自取免排隊・預計製作 8 分鐘</span>
+        <span>內用桌號：A3 桌</span>
+      </div>
+    </header>
+
+    <div class="cat-bar" role="tablist">
+      <button type="button" class="cat-btn active" data-cat="all">全部飲品</button>
+      <button type="button" class="cat-btn" data-cat="tea">單品原茶</button>
+      <button type="button" class="cat-btn" data-cat="milk">鮮奶茶</button>
+      <button type="button" class="cat-btn" data-cat="snack">手作點心</button>
+    </div>
+
+    <main class="menu-list" id="menu-list"></main>
+  </div>
+
+  <div class="cart-bar">
+    <div class="cart-summary">
+      已選 <span id="cart-count">0</span> 項
+      <strong id="cart-total">NT$0</strong>
+    </div>
+    <button type="button" class="checkout-btn" id="open-cart" disabled>查看購物車</button>
+  </div>
+
+  <!-- Customization Modal -->
+  <div class="modal-bg" id="opt-modal">
+    <div class="modal">
+      <h3 id="opt-title">客製化選項</h3>
+      <div class="opt-group" id="sugar-group">
+        <span class="opt-label">甜度</span>
+        <div class="chip-row" data-single="sugar">
+          <button type="button" class="chip on">無糖</button>
+          <button type="button" class="chip">微糖</button>
+          <button type="button" class="chip">半糖</button>
+          <button type="button" class="chip">正常</button>
+        </div>
+      </div>
+      <div class="opt-group" id="ice-group">
+        <span class="opt-label">冰塊</span>
+        <div class="chip-row" data-single="ice">
+          <button type="button" class="chip on">微冰</button>
+          <button type="button" class="chip">去冰</button>
+          <button type="button" class="chip">少冰</button>
+          <button type="button" class="chip">溫熱</button>
+        </div>
+      </div>
+      <div class="opt-group" id="topping-group">
+        <span class="opt-label">加料（可複選，每項 +$10）</span>
+        <div class="chip-row" data-multi="topping">
+          <button type="button" class="chip">黑糖珍珠</button>
+          <button type="button" class="chip">桂花凍</button>
+          <button type="button" class="chip">小芋圓</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="opt-cancel">取消</button>
+        <button type="button" class="btn-confirm" id="opt-add">加入購物車</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart / Checkout Modal -->
+  <div class="modal-bg" id="cart-modal">
+    <div class="modal">
+      <div id="cart-view">
+        <h3>確認點餐明細</h3>
+        <div class="cart-items" id="cart-items"></div>
+        <div style="display:flex;justify-content:space-between;font-weight:900;font-size:1.05rem;margin-bottom:14px;">
+          <span>應付金額</span>
+          <span id="modal-total">NT$0</span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cart-close">繼續加點</button>
+          <button type="button" class="btn-confirm" id="submit-order">送出訂單</button>
+        </div>
+      </div>
+      <div id="ticket-view" style="display:none;">
+        <div class="ticket">
+          <div>已送出至櫃檯出單機</div>
+          <div class="ticket-num" id="ticket-num">A042</div>
+          <div style="font-size:0.86rem;color:#78716C;">請憑此取餐號碼於櫃檯結帳取餐</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-confirm" id="ticket-done">完成並返回菜單</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MENU = [
+        { id: 1, cat: 'tea', name: '杉林溪高山青茶', desc: '手採春茶，淡雅蘭花香與清甜回甘', price: 45, drink: true },
+        { id: 2, cat: 'tea', name: '炭焙烏龍茶', desc: '中度炭焙，厚實焙火香氣不苦澀', price: 50, drink: true },
+        { id: 3, cat: 'milk', name: '小農熟成鮮奶茶', desc: '南投魚池紅茶搭配彰化小農鮮乳', price: 65, drink: true },
+        { id: 4, cat: 'milk', name: '焙茶燕麥拿鐵', desc: '日本靜岡焙茶粉搭配濃郁燕麥奶', price: 75, drink: true },
+        { id: 5, cat: 'snack', name: '焦糖海鹽可頌', desc: '當日現烤法國奶油酥皮', price: 60, drink: false },
+        { id: 6, cat: 'snack', name: '鐵觀音巴斯克乳酪', desc: '濃厚茶香半熟乳酪切片', price: 95, drink: false },
+      ];
+
+      let cart = [];
+      let activeItem = null;
+      const menuList = document.getElementById('menu-list');
+      const optModal = document.getElementById('opt-modal');
+      const cartModal = document.getElementById('cart-modal');
+
+      function renderMenu(cat = 'all') {
+        menuList.innerHTML = '';
+        MENU.filter((m) => cat === 'all' || m.cat === cat).forEach((m) => {
+          const el = document.createElement('article');
+          el.className = 'menu-card';
+          el.innerHTML = `
+            <div>
+              <h2>${m.name}</h2>
+              <div class="menu-desc">${m.desc}</div>
+              <div class="menu-price">NT$${m.price}</div>
+            </div>
+            <button type="button" class="pick-btn">${m.drink ? '選擇甜度冰塊' : '+ 加入'}</button>
+          `;
+          el.querySelector('.pick-btn').addEventListener('click', () => {
+            if (!m.drink) {
+              cart.push({ name: m.name, note: '標準份量', price: m.price });
+              updateCartBar();
+            } else {
+              activeItem = m;
+              document.getElementById('opt-title').textContent = `${m.name}（NT$${m.price}）`;
+              document.querySelectorAll('[data-multi] .chip').forEach((c) => c.classList.remove('on'));
+              optModal.classList.add('open');
+            }
+          });
+          menuList.appendChild(el);
+        });
+      }
+
+      function updateCartBar() {
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        document.getElementById('cart-count').textContent = cart.length;
+        document.getElementById('cart-total').textContent = 'NT$' + total;
+        document.getElementById('open-cart').disabled = cart.length === 0;
+      }
+
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderMenu(btn.dataset.cat);
+        });
+      });
+
+      document.querySelectorAll('[data-single] .chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          chip.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('on'));
+          chip.classList.add('on');
+        });
+      });
+      document.querySelectorAll('[data-multi] .chip').forEach((chip) => {
+        chip.addEventListener('click', () => chip.classList.toggle('on'));
+      });
+
+      document.getElementById('opt-cancel').addEventListener('click', () => optModal.classList.remove('open'));
+      document.getElementById('opt-add').addEventListener('click', () => {
+        const sugar = document.querySelector('[data-single="sugar"] .chip.on').textContent;
+        const ice = document.querySelector('[data-single="ice"] .chip.on').textContent;
+        const tops = [...document.querySelectorAll('[data-multi="topping"] .chip.on')].map((c) => c.textContent);
+        const extra = tops.length * 10;
+        const note = `${sugar} / ${ice}` + (tops.length ? ` / 加 ${tops.join('、')}` : '');
+        cart.push({ name: activeItem.name, note, price: activeItem.price + extra });
+        updateCartBar();
+        optModal.classList.remove('open');
+      });
+
+      document.getElementById('open-cart').addEventListener('click', () => {
+        const list = document.getElementById('cart-items');
+        list.innerHTML = '';
+        let total = 0;
+        cart.forEach((c, idx) => {
+          total += c.price;
+          const row = document.createElement('div');
+          row.className = 'cart-item';
+          row.innerHTML = `
+            <div><strong>${c.name}</strong><small>${c.note}</small></div>
+            <div>NT$${c.price} <button type="button" style="border:none;background:none;color:#B91C1C;margin-left:6px;" data-del="${idx}">✕</button></div>
+          `;
+          row.querySelector('[data-del]').addEventListener('click', () => {
+            cart.splice(idx, 1);
+            updateCartBar();
+            if (cart.length === 0) cartModal.classList.remove('open');
+            else document.getElementById('open-cart').click();
+          });
+          list.appendChild(row);
+        });
+        document.getElementById('modal-total').textContent = 'NT$' + total;
+        document.getElementById('cart-view').style.display = 'block';
+        document.getElementById('ticket-view').style.display = 'none';
+        cartModal.classList.add('open');
+      });
+
+      document.getElementById('cart-close').addEventListener('click', () => cartModal.classList.remove('open'));
+      document.getElementById('submit-order').addEventListener('click', () => {
+        const num = 'A0' + Math.floor(40 + Math.random() * 55);
+        document.getElementById('ticket-num').textContent = num;
+        document.getElementById('cart-view').style.display = 'none';
+        document.getElementById('ticket-view').style.display = 'block';
+        cart = [];
+        updateCartBar();
+      });
+      document.getElementById('ticket-done').addEventListener('click', () => cartModal.classList.remove('open'));
+
+      renderMenu();
+    })();
+  </script>
+</body>
+</html>

@@ -292,6 +292,28 @@
     }
     .section-head p { color: var(--ink-muted); font-size: 1rem; }
 
+    /* Portfolio Filter */
+    .portfolio-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .pf-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .pf-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
     /* Portfolio Showcase */
     .demo-list {
       display: grid;
@@ -500,7 +522,7 @@
             專注協助台灣中小企業、個人品牌與實體店家打造高轉換一頁式網站、LINE 官方帳號預約系統與內部營運自動化工具。沒有冗長溝通與隱藏月費，直接交付可運作的成品。
           </p>
           <div class="hero-actions">
-            <a href="#demos" class="btn-primary">試用 3 個互動作品</a>
+            <a href="#demos" class="btn-primary">試用 6 個互動作品</a>
             <a href="#process" class="btn-secondary">了解合作流程</a>
           </div>
           <div class="hero-guarantees">
@@ -570,13 +592,20 @@
     <section id="demos" class="block">
       <div class="container">
         <div class="section-head">
-          <h2>精選可互動展示作品</h2>
-          <p>以下三個作品皆為完整可操作的前端與系統雛形，點擊即可直接體驗介面、互動流程與響應式排版。</p>
+          <h2>精選可互動展示作品（共 6 件）</h2>
+          <p>涵蓋品牌官網、診所掛號、LINE 預約、掃碼點餐、線上估價獲客頁與企業報價工具，點擊即可直接操作完整功能。</p>
+        </div>
+
+        <div class="portfolio-filter" role="group" aria-label="依類別篩選作品">
+          <button type="button" class="pf-btn active" data-pf="all">全部作品 (6)</button>
+          <button type="button" class="pf-btn" data-pf="web">品牌與診所官網 (2)</button>
+          <button type="button" class="pf-btn" data-pf="booking">預約與點餐系統 (2)</button>
+          <button type="button" class="pf-btn" data-pf="tool">獲客與企業工具 (2)</button>
         </div>
 
         <div class="demo-list">
           <!-- Demo 1 -->
-          <article class="demo-row">
+          <article class="demo-row" data-cat="web">
             <a href="./demos/artisan-roastery/index.html" class="demo-visual" aria-label="預覽霧嶺焙所一頁式官網">
               <div class="preview-frame-wrap">
                 <iframe class="preview-iframe" src="./demos/artisan-roastery/index.html" title="霧嶺焙所網站預覽" loading="lazy" tabindex="-1"></iframe>
@@ -605,7 +634,7 @@
           </article>
 
           <!-- Demo 2 -->
-          <article class="demo-row">
+          <article class="demo-row" data-cat="booking">
             <a href="./demos/salon-booking-bot/index.html" class="demo-visual" aria-label="預覽 LUMIÈRE LINE 預約系統">
               <div class="preview-frame-wrap">
                 <iframe class="preview-iframe" src="./demos/salon-booking-bot/index.html" title="LUMIÈRE LINE 預約系統預覽" loading="lazy" tabindex="-1"></iframe>
@@ -634,7 +663,7 @@
           </article>
 
           <!-- Demo 3 -->
-          <article class="demo-row">
+          <article class="demo-row" data-cat="tool">
             <a href="./demos/biz-automation-dashboard/index.html" class="demo-visual" aria-label="預覽 QuoteFlow 自動報價系統">
               <div class="preview-frame-wrap">
                 <iframe class="preview-iframe" src="./demos/biz-automation-dashboard/index.html" title="QuoteFlow 報價系統預覽" loading="lazy" tabindex="-1"></iframe>
@@ -658,6 +687,93 @@
                   <strong>NT$10,000 ～ NT$30,000</strong>
                 </div>
                 <a href="./demos/biz-automation-dashboard/index.html" class="btn-primary">開啟互動展示</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Demo 4 -->
+          <article class="demo-row" data-cat="web">
+            <a href="./demos/dental-clinic/index.html" class="demo-visual" aria-label="預覽沐森牙醫診所官網">
+              <div class="preview-frame-wrap">
+                <iframe class="preview-iframe" src="./demos/dental-clinic/index.html" title="沐森牙醫診所官網預覽" loading="lazy" tabindex="-1"></iframe>
+              </div>
+              <span class="preview-badge">點擊進入實際網頁</span>
+            </a>
+            <div class="demo-body">
+              <div>
+                <div class="demo-category">作品類型：診所／醫美／補教專業官網</div>
+                <h3>沐森牙醫診所 — 醫療形象官網與門診表</h3>
+                <p>針對牙醫、中醫、物理治療所與專業顧問設計的高信賴感官網。清楚呈現醫師專長、互動式門診篩選表與初診線上掛號表單。</p>
+                <ul class="demo-features">
+                  <li>點擊醫師姓名即時高亮該醫師本週看診時段</li>
+                  <li>初診預約表單可直接串接診所通知信箱或 Google 試算表</li>
+                  <li>清爽醫療級閱讀排版，手機長輩也能輕鬆看懂門診表</li>
+                </ul>
+              </div>
+              <div class="demo-footer">
+                <div class="demo-price">
+                  同等級開發行情
+                  <strong>NT$20,000 ～ NT$45,000</strong>
+                </div>
+                <a href="./demos/dental-clinic/index.html" class="btn-primary">開啟互動展示</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Demo 5 -->
+          <article class="demo-row" data-cat="booking">
+            <a href="./demos/qr-ordering/index.html" class="demo-visual" aria-label="預覽禾木茶飲掃碼點餐系統">
+              <div class="preview-frame-wrap">
+                <iframe class="preview-iframe" src="./demos/qr-ordering/index.html" title="禾木茶飲掃碼點餐預覽" loading="lazy" tabindex="-1"></iframe>
+              </div>
+              <span class="preview-badge">點擊試用點餐流程</span>
+            </a>
+            <div class="demo-body">
+              <div>
+                <div class="demo-category">作品類型：餐飲／團購免抽成掃碼點餐</div>
+                <h3>禾木茶飲 — 手機 QR 掃碼點餐系統</h3>
+                <p>協助飲料店、早午餐、咖啡廳與團購主擺脫外送平台 30% 高額抽成與昂貴 POS 月租。顧客掃碼即可選甜度冰塊加料並產出取餐號碼。</p>
+                <ul class="demo-features">
+                  <li>完整支援品項分類、客製甜度冰塊、加料加價與即時購物車</li>
+                  <li>送出訂單後自動產生取餐號碼牌，可串接 LINE 通知接單</li>
+                  <li>手機操作流暢直覺，適合實體內用自取與社區團購</li>
+                </ul>
+              </div>
+              <div class="demo-footer">
+                <div class="demo-price">
+                  同等級開發行情
+                  <strong>NT$18,000 ～ NT$40,000</strong>
+                </div>
+                <a href="./demos/qr-ordering/index.html" class="btn-primary">開啟互動展示</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Demo 6 -->
+          <article class="demo-row" data-cat="tool">
+            <a href="./demos/renovation-estimator/index.html" class="demo-visual" aria-label="預覽筑居空間裝潢估價試算頁">
+              <div class="preview-frame-wrap">
+                <iframe class="preview-iframe" src="./demos/renovation-estimator/index.html" title="筑居空間裝潢估價試算預覽" loading="lazy" tabindex="-1"></iframe>
+              </div>
+              <span class="preview-badge">點擊試用預算計算機</span>
+            </a>
+            <div class="demo-body">
+              <div>
+                <div class="demo-category">作品類型：高轉換「線上估價＋名單收集」落地頁</div>
+                <h3>筑居空間設計 — 30 秒裝潢預算試算頁</h3>
+                <p>專為室內設計、搬家、清潔、婚攝等高單價服務業打造的廣告獲客頁。讓訪客透過互動計算機先抓預算，大幅提升留單率與成交品質。</p>
+                <ul class="demo-features">
+                  <li>支援屋況切換、坪數滑桿與多項工程複選，即時計算總價與施工週期</li>
+                  <li>整合高轉換預約丈量表單，自動帶入客戶的試算坪數與需求</li>
+                  <li>最適合搭配 Facebook / Google 廣告投放收集精準客源</li>
+                </ul>
+              </div>
+              <div class="demo-footer">
+                <div class="demo-price">
+                  同等級開發行情
+                  <strong>NT$15,000 ～ NT$35,000</strong>
+                </div>
+                <a href="./demos/renovation-estimator/index.html" class="btn-primary">開啟互動展示</a>
               </div>
             </div>
           </article>
@@ -772,6 +888,20 @@
           const pressed = btn.getAttribute('aria-pressed') === 'true';
           btn.setAttribute('aria-pressed', String(!pressed));
           updateEstimate();
+        });
+      });
+
+      // Portfolio category filter
+      const pfBtns = document.querySelectorAll('.pf-btn');
+      const demoRows = document.querySelectorAll('.demo-row');
+      pfBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pfBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const cat = btn.dataset.pf;
+          demoRows.forEach((row) => {
+            row.style.display = cat === 'all' || row.dataset.cat === cat ? 'grid' : 'none';
+          });
         });
       });
     })();
