@@ -28,18 +28,50 @@
     }
     button { font: inherit; cursor: pointer; }
 
-    .demo-banner {
-      background: #0F172A;
-      color: #E2E8F0;
-      font-size: 0.84rem;
-      padding: 9px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+    .floating-back {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.88);
+      color: #F8FAFC;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .demo-banner a { color: #93C5FD; font-weight: 700; text-decoration: underline; }
+    .floating-back:hover { background: #0F172A; }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .msg.bot .msg-row { flex-direction: row; }
+    .msg.user .msg-row { flex-direction: row-reverse; }
+    .bot-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--plum);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+    .msg-meta {
+      font-size: 0.66rem;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.2;
+      white-space: nowrap;
+      text-align: right;
+    }
 
     .workspace {
       max-width: 1180px;
@@ -270,10 +302,7 @@
   </style>
 </head>
 <body>
-  <div class="demo-banner">
-    <span>展示作品 #2：美業／診所 LINE 24H 自動預約與 AI 客服系統</span>
-    <a href="../../index.html">返回澄格軟體開發作品集首頁</a>
-  </div>
+  <a href="../../index.html" class="floating-back">返回作品集</a>
 
   <main class="workspace">
     <section class="left-col">
@@ -300,7 +329,7 @@
       <div class="dashboard-card">
         <div class="dash-head">
           <h2>店家即時預約後台（與右側 LINE 同步）</h2>
-          <span class="live-pill">● 即時連線中</span>
+          <span class="live-pill">已連接 Google 試算表</span>
         </div>
         <table class="booking-table">
           <thead>
@@ -370,13 +399,39 @@
         chatBody.scrollTop = chatBody.scrollHeight;
       }
 
+      function nowLabel() {
+        const d = new Date();
+        const h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const period = h >= 12 ? '下午' : '上午';
+        const h12 = h % 12 || 12;
+        return `${period} ${h12}:${m}`;
+      }
+
       function addMsg(sender, text) {
         const wrap = document.createElement('div');
         wrap.className = 'msg ' + sender;
+        const row = document.createElement('div');
+        row.className = 'msg-row';
+
+        if (sender === 'bot') {
+          const av = document.createElement('div');
+          av.className = 'bot-avatar';
+          av.textContent = 'L';
+          row.appendChild(av);
+        }
+
         const bubble = document.createElement('div');
         bubble.className = 'bubble';
         bubble.innerHTML = text;
-        wrap.appendChild(bubble);
+        row.appendChild(bubble);
+
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        meta.innerHTML = sender === 'user' ? `已讀<br/>${nowLabel()}` : nowLabel();
+        row.appendChild(meta);
+
+        wrap.appendChild(row);
         chatBody.appendChild(wrap);
         scrollBottom();
       }

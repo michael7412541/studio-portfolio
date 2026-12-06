@@ -114,23 +114,11 @@
       gap: 48px;
       align-items: start;
     }
-    .hero-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--success-soft);
-      color: var(--success);
-      font-size: 0.85rem;
+    .hero-kicker {
+      font-size: 0.9rem;
+      color: var(--accent);
       font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
+      margin-bottom: 14px;
     }
     .hero h1 {
       font-size: clamp(2rem, 3.8vw, 3rem);
@@ -318,57 +306,38 @@
       overflow: hidden;
     }
     .demo-visual {
-      min-height: 290px;
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      min-height: 330px;
+      background: #E2E8F0;
       position: relative;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+      display: block;
     }
-    .demo-visual.theme-roastery {
-      background: linear-gradient(145deg, #14261C 0%, #203D2D 100%);
-      color: #F3F6F3;
+    .preview-frame-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
     }
-    .demo-visual.theme-salon {
-      background: linear-gradient(145deg, #2A1F2D 0%, #443149 100%);
-      color: #FAF7FA;
+    .preview-iframe {
+      width: 222%;
+      height: 222%;
+      border: none;
+      transform: scale(0.45);
+      transform-origin: top left;
+      pointer-events: none;
+      background: #fff;
     }
-    .demo-visual.theme-quote {
-      background: linear-gradient(145deg, #0F2942 0%, #1B4268 100%);
-      color: #F8FAFC;
-    }
-    .demo-mock-window {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 10px;
-      padding: 16px;
-      backdrop-filter: blur(6px);
-    }
-    .mock-dots {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .mock-dots span {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.35);
-    }
-    .mock-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
-    .mock-sub { font-size: 0.86rem; opacity: 0.82; }
-    .demo-tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-    }
-    .demo-tag {
+    .preview-badge {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fff;
       font-size: 0.78rem;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 6px 12px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.14);
-      font-weight: 500;
+      backdrop-filter: blur(6px);
     }
 
     .demo-body {
@@ -429,13 +398,11 @@
     .process-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
+      gap: 28px;
     }
     .step-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
+      padding-top: 18px;
+      border-top: 2px solid var(--ink);
     }
     .step-num {
       font-family: "Plus Jakarta Sans", sans-serif;
@@ -527,10 +494,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="hero-status">
-            <span class="status-dot" aria-hidden="true"></span>
-            本月開放接案中・最快 5 個工作天交付
-          </div>
+          <div class="hero-kicker">獨立軟體開發接案・最快 5 個工作天交付</div>
           <h1>把您的商業需求，變成穩定上線的數位工具</h1>
           <p class="hero-desc">
             專注協助台灣中小企業、個人品牌與實體店家打造高轉換一頁式網站、LINE 官方帳號預約系統與內部營運自動化工具。沒有冗長溝通與隱藏月費，直接交付可運作的成品。
@@ -613,19 +577,12 @@
         <div class="demo-list">
           <!-- Demo 1 -->
           <article class="demo-row">
-            <div class="demo-visual theme-roastery">
-              <div class="demo-mock-window">
-                <div class="mock-dots"><span></span><span></span><span></span></div>
-                <div class="mock-title">霧嶺焙所 Wuling Coffee</div>
-                <div class="mock-sub">台灣高山精品咖啡烘焙品牌・一頁式形象與預約品飲官網</div>
+            <a href="./demos/artisan-roastery/index.html" class="demo-visual" aria-label="預覽霧嶺焙所一頁式官網">
+              <div class="preview-frame-wrap">
+                <iframe class="preview-iframe" src="./demos/artisan-roastery/index.html" title="霧嶺焙所網站預覽" loading="lazy" tabindex="-1"></iframe>
               </div>
-              <div class="demo-tag-row">
-                <span class="demo-tag">RWD 手機優先</span>
-                <span class="demo-tag">商品篩選互動</span>
-                <span class="demo-tag">線上預約彈窗</span>
-                <span class="demo-tag">零月費靜態託管</span>
-              </div>
-            </div>
+              <span class="preview-badge">點擊進入實際網頁</span>
+            </a>
             <div class="demo-body">
               <div>
                 <div class="demo-category">作品類型：品牌一頁式形象網站</div>
@@ -649,18 +606,12 @@
 
           <!-- Demo 2 -->
           <article class="demo-row">
-            <div class="demo-visual theme-salon">
-              <div class="demo-mock-window">
-                <div class="mock-dots"><span></span><span></span><span></span></div>
-                <div class="mock-title">LUMIÈRE 美學沙龍 LINE 預約系統</div>
-                <div class="mock-sub">LINE 官方帳號即時互動預約＋AI 常見問題自動回覆＋商家即時排程看板</div>
+            <a href="./demos/salon-booking-bot/index.html" class="demo-visual" aria-label="預覽 LUMIÈRE LINE 預約系統">
+              <div class="preview-frame-wrap">
+                <iframe class="preview-iframe" src="./demos/salon-booking-bot/index.html" title="LUMIÈRE LINE 預約系統預覽" loading="lazy" tabindex="-1"></iframe>
               </div>
-              <div class="demo-tag-row">
-                <span class="demo-tag">LINE 互動模擬器</span>
-                <span class="demo-tag">Flex Message 憑證</span>
-                <span class="demo-tag">即時同步後台</span>
-              </div>
-            </div>
+              <span class="preview-badge">點擊進入互動模擬</span>
+            </a>
             <div class="demo-body">
               <div>
                 <div class="demo-category">作品類型：LINE Bot 預約與客服系統</div>
@@ -684,19 +635,12 @@
 
           <!-- Demo 3 -->
           <article class="demo-row">
-            <div class="demo-visual theme-quote">
-              <div class="demo-mock-window">
-                <div class="mock-dots"><span></span><span></span><span></span></div>
-                <div class="mock-title">QuoteFlow 企業報價單與業績工具</div>
-                <div class="mock-sub">自動計算 5% 營業稅、一鍵列印正式 PDF 報價單、CSV 匯出與月度業績圖表</div>
+            <a href="./demos/biz-automation-dashboard/index.html" class="demo-visual" aria-label="預覽 QuoteFlow 自動報價系統">
+              <div class="preview-frame-wrap">
+                <iframe class="preview-iframe" src="./demos/biz-automation-dashboard/index.html" title="QuoteFlow 報價系統預覽" loading="lazy" tabindex="-1"></iframe>
               </div>
-              <div class="demo-tag-row">
-                <span class="demo-tag">即時 A4 報價預覽</span>
-                <span class="demo-tag">一鍵列印 PDF</span>
-                <span class="demo-tag">CSV 資料匯出</span>
-                <span class="demo-tag">業績視覺化圖表</span>
-              </div>
-            </div>
+              <span class="preview-badge">點擊進入實際工具</span>
+            </a>
             <div class="demo-body">
               <div>
                 <div class="demo-category">作品類型：企業內部工具／流程自動化</div>

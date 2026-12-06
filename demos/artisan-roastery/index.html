@@ -32,22 +32,38 @@
     button { font: inherit; cursor: pointer; }
     .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-    /* Portfolio Demo Top Bar */
-    .demo-banner {
-      background: #0F172A;
-      color: #E2E8F0;
-      font-size: 0.84rem;
-      padding: 9px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+    .floating-back {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.88);
+      color: #F8FAFC;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .demo-banner a {
-      color: #93C5FD;
-      font-weight: 700;
-      text-decoration: underline;
+    .floating-back:hover { background: #0F172A; }
+
+    .hero-photo {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .story-photo {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 16px;
     }
 
     /* Nav */
@@ -381,10 +397,7 @@
   </style>
 </head>
 <body>
-  <div class="demo-banner">
-    <span>展示作品 #1：品牌一頁式形象與預約官網（霧嶺焙所）</span>
-    <a href="../../index.html">返回澄格軟體開發作品集首頁</a>
-  </div>
+  <a href="../../index.html" class="floating-back">返回作品集</a>
 
   <header>
     <div class="container nav-bar">
@@ -416,27 +429,17 @@
             <button type="button" class="btn-outline" data-open-modal="預約手沖品飲體驗">預約台北試飲室</button>
           </div>
         </div>
-        <div class="hero-card">
-          <h2>本週新鮮出爐批次</h2>
-          <ul class="spec-list">
-            <li><span>烘焙日期</span><strong>每週三上午小批直送</strong></li>
-            <li><span>本季主打</span><strong>阿里山達邦・水洗藝伎</strong></li>
-            <li><span>風味表現</span><strong>白桃、佛手柑、高山烏龍茶感</strong></li>
-            <li><span>出貨方式</span><strong>7-11 店到店／宅配免運滿千</strong></li>
-          </ul>
+        <div>
+          <img class="hero-photo" src="./assets/hero-pourover.jpg" alt="手沖單品咖啡現沖實景" />
         </div>
       </div>
     </section>
 
     <section id="story" class="story">
       <div class="container story-grid">
-        <div class="altitude-box">
-          <div class="altitude-num">1,350m</div>
-          <div class="altitude-sub">日夜溫差 14°C 孕育的高密度咖啡豆</div>
-          <div class="altitude-notes">
-            <div><strong>手摘紅果</strong><br />僅採收完熟深紅咖啡櫻桃，人工剔除瑕疵豆</div>
-            <div><strong>慢速烘豆</strong><br />使用德製半熱風烘豆機，保留乾淨花香與甜感</div>
-          </div>
+        <div>
+          <img class="story-photo" src="./assets/roast-beans.jpg" alt="剛烘好的台灣高山單品咖啡熟豆" />
+          <div style="font-size:0.84rem;color:var(--muted);">阿里山海拔 1,350 公尺手摘水洗批次・每週三小批直焙</div>
         </div>
         <div>
           <h2>為什麼台灣高山豆喝起來特別乾淨？</h2>

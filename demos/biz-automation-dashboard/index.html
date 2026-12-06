@@ -29,18 +29,33 @@
     button, input { font: inherit; }
     button { cursor: pointer; }
 
-    .demo-banner {
-      background: #0F172A;
-      color: #E2E8F0;
+    .back-link {
+      color: #CBD5E1;
+      text-decoration: none;
       font-size: 0.84rem;
-      padding: 9px 24px;
+      margin-right: 14px;
+      padding-right: 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .back-link:hover { color: #fff; }
+    .topbar-left { display: flex; align-items: center; }
+
+    .stamp-wrap {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      align-items: flex-end;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      gap: 16px;
     }
-    .demo-banner a { color: #93C5FD; font-weight: 700; text-decoration: underline; }
+    .seal-svg {
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+      opacity: 0.86;
+      transform: rotate(-4deg);
+    }
 
     .topbar {
       background: var(--navy);
@@ -278,13 +293,11 @@
   </style>
 </head>
 <body>
-  <div class="demo-banner">
-    <span>展示作品 #3：企業自動化工具 — 自動報價單與營收儀表板</span>
-    <a href="../../index.html">返回澄格軟體開發作品集首頁</a>
-  </div>
-
   <header class="topbar">
-    <h1>QuoteFlow 企業自動報價系統</h1>
+    <div class="topbar-left">
+      <a href="../../index.html" class="back-link">返回作品集</a>
+      <h1>QuoteFlow 企業自動報價系統</h1>
+    </div>
     <div class="topbar-actions">
       <button type="button" class="btn btn-csv" id="btn-csv">匯出 CSV 明細</button>
       <button type="button" class="btn btn-print" id="btn-print">列印 / 另存 PDF 報價單</button>
@@ -319,8 +332,9 @@
       </div>
       <div id="items-container"></div>
 
-      <div class="tax-toggle">
+      <div class="tax-toggle" style="flex-direction:column;align-items:flex-start;gap:8px;">
         <label><input type="checkbox" id="include-tax" checked /> 計入 5% 營業稅（台灣公司戶適用）</label>
+        <label><input type="checkbox" id="include-seal" checked /> 加蓋電子報價專用章</label>
       </div>
     </section>
 
@@ -368,8 +382,16 @@
           <div class="q-summary-row q-summary-total"><span>含稅總計</span><span id="p-total">NT$0</span></div>
         </div>
 
-        <div class="q-notes">
-          備註：本報價包含上線後 30 天免費除錯保固與完整原始碼交付。確認無誤請簽章回傳即安排排程開發。
+        <div class="stamp-wrap">
+          <div class="q-notes" style="margin-top:0;padding-top:0;border-top:none;">
+            備註：本報價包含上線後 30 天免費除錯保固與完整原始碼交付。確認無誤請簽章回傳即安排排程開發。
+          </div>
+          <svg id="company-seal" class="seal-svg" viewBox="0 0 80 80" aria-label="報價專用章">
+            <rect x="4" y="4" width="72" height="72" rx="4" fill="none" stroke="#B91C1C" stroke-width="3"/>
+            <rect x="9" y="9" width="62" height="62" rx="2" fill="none" stroke="#B91C1C" stroke-width="1"/>
+            <text x="40" y="33" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700" font-family="Noto Sans TC, serif">澄格軟體</text>
+            <text x="40" y="52" text-anchor="middle" fill="#B91C1C" font-size="11" font-weight="700" font-family="Noto Sans TC, serif">報價專用章</text>
+          </svg>
         </div>
       </div>
 
@@ -432,6 +454,14 @@
         document.getElementById('p-sub').textContent = fmt(sub);
         document.getElementById('p-tax').textContent = fmt(tax);
         document.getElementById('p-total').textContent = fmt(total);
+
+        const seal = document.getElementById('company-seal');
+        if (seal) seal.style.display = document.getElementById('include-seal').checked ? 'block' : 'none';
+
+        const baseMonth = 114700;
+        const liveMonth = baseMonth + total;
+        document.getElementById('kpi-rev').textContent = fmt(liveMonth);
+        document.getElementById('cur-bar-val').textContent = (liveMonth / 10000).toFixed(1) + '萬';
       }
 
       function renderEditor() {
@@ -466,6 +496,7 @@
         document.getElementById(id).addEventListener('input', renderPreview);
       });
       taxCheck.addEventListener('change', renderPreview);
+      document.getElementById('include-seal').addEventListener('change', renderPreview);
 
       document.getElementById('add-item').addEventListener('click', () => {
         items.push({ name: '額外客製化功能模組', qty: 1, price: 5000 });
