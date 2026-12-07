@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veridian MedSpa — 24/7 AI Booking Assistant Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F3F7;
+      --plum: #2E1A36;
+      --accent: #6D28D9;
+      --border: #E4DFEA;
+      --muted: #64586E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Inter", sans-serif; background: var(--bg); color: #1E1624; line-height: 1.55; }
+    button { font: inherit; cursor: pointer; }
+    .back-pill {
+      position: fixed; left: 16px; bottom: 16px; z-index: 50;
+      background: rgba(15, 23, 42, 0.88); color: #F8FAFC; padding: 7px 14px;
+      border-radius: 999px; font-size: 0.78rem; text-decoration: none;
+    }
+    .wrap { max-width: 1120px; margin: 32px auto 64px; padding: 0 24px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: start; }
+    h1 { font-size: 1.9rem; line-height: 1.2; color: var(--plum); margin-bottom: 10px; }
+    .lead { color: var(--muted); font-size: 0.96rem; margin-bottom: 24px; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .panel-h { background: var(--plum); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #FAF8FC; color: var(--muted); font-size: 0.8rem; }
+    tr.flash { background: #ECFDF5; }
+    .pill { background: #DCFCE7; color: #166534; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+
+    .chat-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; height: 560px; box-shadow: 0 14px 34px rgba(46, 26, 54, 0.1); }
+    .chat-h { background: var(--plum); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .chat-body { flex: 1; overflow-y: auto; padding: 14px; background: #FAF9FB; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 84%; padding: 10px 13px; border-radius: 12px; font-size: 0.86rem; }
+    .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
+    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+    .quick { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; background: #fff; }
+    .q-btn { border: 1px solid var(--accent); color: var(--accent); background: #fff; padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .q-btn:hover { background: var(--accent); color: #fff; }
+    @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="back-pill">← Back to Portfolio</a>
+  <main class="wrap">
+    <section>
+      <h1>Veridian MedSpa<br />24/7 AI Receptionist & Live Booking</h1>
+      <p class="lead">Try booking an appointment in the AI chat widget on the right. Confirmed bookings immediately sync to the clinic dashboard below.</p>
+      <div class="panel">
+        <div class="panel-h">
+          <span>Live Clinic Schedule (Google Calendar Sync)</span>
+          <span style="color:#86EFAC;">Connected</span>
+        </div>
+        <table>
+          <thead><tr><th>Client</th><th>Treatment</th><th>Slot</th><th>Status</th></tr></thead>
+          <tbody id="tbody">
+            <tr><td>Emily Carter</td><td>HydraFacial Glow</td><td>Tomorrow 11:00 AM</td><td><span class="pill">Confirmed</span></td></tr>
+            <tr><td>Rachel Kim</td><td>LED Skin Rejuvenation</td><td>Tomorrow 2:30 PM</td><td><span class="pill">Confirmed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="chat-box">
+      <div class="chat-h">
+        <div><strong>Veridian AI Concierge</strong><div style="font-size:0.74rem;color:#D8B4FE;">Instant replies · 24/7 booking</div></div>
+        <button type="button" id="reset" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:0.76rem;">Reset</button>
+      </div>
+      <div class="chat-body" id="chat"></div>
+      <div class="quick" id="quick"></div>
+    </section>
+  </main>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const quick = document.getElementById('quick');
+    const tbody = document.getElementById('tbody');
+    const st = { svc: '', slot: '' };
+
+    function add(who, html) {
+      const d = document.createElement('div');
+      d.className = 'msg ' + who;
+      d.innerHTML = html;
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    function setQuick(arr) {
+      quick.innerHTML = '';
+      arr.forEach((o) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'q-btn';
+        b.textContent = o.t;
+        b.onclick = o.fn;
+        quick.appendChild(b);
+      });
+    }
+    function startBook() {
+      add('user', 'Book an appointment');
+      add('bot', 'Which treatment would you like to schedule?');
+      setQuick([
+        { t: 'HydraFacial ($180)', fn: () => pickSvc('HydraFacial Glow ($180)') },
+        { t: 'Microneedling ($290)', fn: () => pickSvc('Microneedling ($290)') },
+        { t: 'Free Consultation', fn: () => pickSvc('15-Min Skin Consultation') },
+      ]);
+    }
+    function pickSvc(s) {
+      st.svc = s;
+      add('user', s);
+      add('bot', 'Great choice. Here are our next open times:');
+      setQuick([
+        { t: 'Tomorrow 1:00 PM', fn: () => pickSlot('Tomorrow 1:00 PM') },
+        { t: 'Tomorrow 4:00 PM', fn: () => pickSlot('Tomorrow 4:00 PM') },
+        { t: 'Friday 10:30 AM', fn: () => pickSlot('Friday 10:30 AM') },
+      ]);
+    }
+    function pickSlot(slot) {
+      st.slot = slot;
+      add('user', slot);
+      add('bot', `<strong>Booked!</strong> ${st.svc} on <strong>${slot}</strong>. Your appointment has been synced to the live clinic schedule on the left.`);
+      const tr = document.createElement('tr');
+      tr.className = 'flash';
+      tr.innerHTML = `<td>Web Visitor (You)</td><td>${st.svc}</td><td>${slot}</td><td><span class="pill">AI Booked</span></td>`;
+      tbody.prepend(tr);
+      setQuick([{ t: 'Book another slot', fn: startBook }]);
+    }
+    function showFaq() {
+      add('user', 'Pricing & prep FAQ');
+      add('bot', '• HydraFacial: $180 (45 min, zero downtime)<br/>• Microneedling: $290 (avoid retinoids 48h prior)<br/>• Free 15-min consultation available.');
+      setQuick([{ t: 'Book an appointment', fn: startBook }]);
+    }
+    function init() {
+      chat.innerHTML = '';
+      add('bot', 'Hi! Welcome to Veridian MedSpa (concept demo). How can I help you today?');
+      setQuick([
+        { t: 'Book an appointment', fn: startBook },
+        { t: 'Pricing & prep FAQ', fn: showFaq },
+      ]);
+    }
+    document.getElementById('reset').onclick = init;
+    init();
+  </script>
+</body>
+</html>

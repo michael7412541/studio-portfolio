@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Michael Yang — Software & Web Engineering Portfolio</title>
+  <meta name="description" content="M.S. EE (NYCU), former MediaTek & Novatek engineer. Fast responsive websites, interactive lead-gen calculators, AI booking chatbots, and Python/data automation tools." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --accent: #1D4ED8;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      height: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
+    .nav-links { display: flex; gap: 24px; font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--ink); }
+
+    .hero { padding: 72px 0 56px; border-bottom: 1px solid var(--border); }
+    .hero-kicker { font-size: 0.88rem; font-weight: 600; color: var(--accent); margin-bottom: 12px; }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 22ch;
+      margin-bottom: 16px;
+    }
+    .hero p { color: var(--muted); font-size: 1.05rem; max-width: 60ch; margin-bottom: 24px; }
+    .cred-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font-size: 0.88rem;
+      color: var(--ink);
+      font-weight: 600;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .work { padding: 64px 0 84px; }
+    .work-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .work-head h2 { font-size: 1.75rem; letter-spacing: -0.02em; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .f-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .preview-box {
+      height: 240px;
+      background: #E2E8F0;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      display: block;
+    }
+    .preview-box iframe {
+      width: 222%;
+      height: 222%;
+      border: none;
+      transform: scale(0.45);
+      transform-origin: top left;
+      pointer-events: none;
+      background: #fff;
+    }
+    .card-body { padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 14px; }
+    .cat { font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .card h3 { font-size: 1.2rem; margin-bottom: 6px; letter-spacing: -0.01em; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .open-btn {
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+    .open-btn:hover { background: var(--accent); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .foot-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">Michael Yang · Software Studio</a>
+      <nav class="nav-links">
+        <a href="#projects">Live Demos (6)</a>
+        <a href="https://github.com/michael7412541" target="_blank" rel="noopener">GitHub</a>
+        <a href="../index.html">中文版</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-kicker">M.S. Electrical Engineering (NYCU) · Former MediaTek & Novatek Engineer</div>
+        <h1>Production-grade web apps, calculators, and automation tools.</h1>
+        <p>I build fast, zero-bloat websites, interactive lead-generation calculators, AI booking widgets, and Python data tools for startups, agencies, and local businesses worldwide.</p>
+        <div class="cred-row">
+          <span>3–7 Day Delivery</span>
+          <span>100% Clean Source Code Handover</span>
+          <span>$0/mo Static Hosting Ready</span>
+          <span>30-Day Bug-Fix Support</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="work">
+      <div class="container">
+        <div class="work-head">
+          <div>
+            <h2>Interactive Concept Projects</h2>
+            <p style="color:var(--muted);font-size:0.92rem;">All 6 demos below are fictional brands built to demonstrate real interactive functionality.</p>
+          </div>
+          <div class="filter-bar">
+            <button type="button" class="f-btn active" data-f="all">All (6)</button>
+            <button type="button" class="f-btn" data-f="landing">Landing & E-Com (2)</button>
+            <button type="button" class="f-btn" data-f="leadgen">Lead-Gen & AI (2)</button>
+            <button type="button" class="f-btn" data-f="tools">SaaS & Data Tools (2)</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="card" data-cat="landing">
+            <a href="./demos/saas-launch/index.html" class="preview-box">
+              <iframe src="./demos/saas-launch/index.html" title="VektorOps SaaS Landing Page" loading="lazy" tabindex="-1"></iframe>
+            </a>
+            <div class="card-body">
+              <div>
+                <div class="cat">B2B SaaS Landing Page</div>
+                <h3>VektorOps — Cloud Cost Monitoring SaaS</h3>
+                <p>High-converting SaaS launch page with Monthly/Annual pricing toggle, live cloud-spend ROI calculator, and waitlist signup.</p>
+              </div>
+              <div class="card-foot">
+                <span style="color:var(--muted);">HTML · CSS · Vanilla JS</span>
+                <a href="./demos/saas-launch/index.html" class="open-btn">Try Live Demo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="leadgen">
+            <a href="./demos/solar-calculator/index.html" class="preview-box">
+              <iframe src="./demos/solar-calculator/index.html" title="HeliosGrid Solar Quote Calculator" loading="lazy" tabindex="-1"></iframe>
+            </a>
+            <div class="card-body">
+              <div>
+                <div class="cat">Interactive Lead-Gen Calculator</div>
+                <h3>HeliosGrid — 30-Second Solar Savings Estimator</h3>
+                <p>Interactive home-service quote funnel with monthly utility slider, roof sun-exposure picker, 25-year savings breakdown, and lead capture.</p>
+              </div>
+              <div class="card-foot">
+                <span style="color:var(--muted);">Conversion Funnel · Lead Capture</span>
+                <a href="./demos/solar-calculator/index.html" class="open-btn">Try Live Demo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="leadgen">
+            <a href="./demos/ai-booking-widget/index.html" class="preview-box">
+              <iframe src="./demos/ai-booking-widget/index.html" title="Veridian MedSpa AI Booking Assistant" loading="lazy" tabindex="-1"></iframe>
+            </a>
+            <div class="card-body">
+              <div>
+                <div class="cat">AI Receptionist & Booking System</div>
+                <h3>Veridian MedSpa — 24/7 AI Booking Assistant</h3>
+                <p>Interactive AI chat receptionist that answers pricing/prep FAQs and books appointments directly into the synced clinic schedule.</p>
+              </div>
+              <div class="card-foot">
+                <span style="color:var(--muted);">AI Chatbot · Live Schedule Sync</span>
+                <a href="./demos/ai-booking-widget/index.html" class="open-btn">Try Live Demo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="landing">
+            <a href="./demos/dtc-product/index.html" class="preview-box">
+              <iframe src="./demos/dtc-product/index.html" title="Kova Desk Hardware Launch Page" loading="lazy" tabindex="-1"></iframe>
+            </a>
+            <div class="card-body">
+              <div>
+                <div class="cat">DTC E-Commerce Product Page</div>
+                <h3>Kova Studio — Modular Desk Shelf Storefront</h3>
+                <p>Custom DTC product launch page with live finish/size selector, tiered bundle discount engine, and slide-over shopping cart.</p>
+              </div>
+              <div class="card-foot">
+                <span style="color:var(--muted);">E-Commerce · Cart & Bundles</span>
+                <a href="./demos/dtc-product/index.html" class="open-btn">Try Live Demo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="tools">
+            <a href="./demos/invoice-studio/index.html" class="preview-box">
+              <iframe src="./demos/invoice-studio/index.html" title="LedgerPulse Invoice & Proposal Builder" loading="lazy" tabindex="-1"></iframe>
+            </a>
+            <div class="card-body">
+              <div>
+                <div class="cat">Internal Web App / Client Tool</div>
+                <h3>LedgerPulse — USD Invoice & Revenue Studio</h3>
+                <p>Interactive client invoice generator with dynamic line items, tax/discount math, print-ready PDF output, and CSV export.</p>
+              </div>
+              <div class="card-foot">
+                <span style="color:var(--muted);">Print-to-PDF · CSV Export</span>
+                <a href="./demos/invoice-studio/index.html" class="open-btn">Try Live Demo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="tools">
+            <a href="./demos/csv-cleaner/index.html" class="preview-box">
+              <iframe src="./demos/csv-cleaner/index.html" title="DataSweep CSV Cleaner & Monitor" loading="lazy" tabindex="-1"></iframe>
+            </a>
+            <div class="card-body">
+              <div>
+                <div class="cat">Data Automation & Cleaning Tool</div>
+                <h3>DataSweep — Browser CSV Cleaner & Deduplicator</h3>
+                <p>Working data pipeline tool that cleans messy currency strings, removes duplicate SKUs, flags anomalies, and exports clean CSV.</p>
+              </div>
+              <div class="card-foot">
+                <span style="color:var(--muted);">Data Pipeline · Automation</span>
+                <a href="./demos/csv-cleaner/index.html" class="open-btn">Try Live Demo</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <span>© 2026 Michael Yang · Available for freelance projects on Fiverr & direct contract.</span>
+      <span>Contact: michael7412541@gmail.com</span>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.f-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.f-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.f;
+        document.querySelectorAll('.card').forEach((c) => {
+          c.style.display = f === 'all' || c.dataset.cat === f ? 'flex' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

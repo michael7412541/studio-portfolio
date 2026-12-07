@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeliosGrid — 30-Second Home Solar Savings Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --surface: #FFFFFF;
+      --ink: #18231B;
+      --muted: #526157;
+      --amber: #D97706;
+      --forest: #14532D;
+      --border: #DCE2DC;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Inter", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; font-variant-numeric: tabular-nums; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .back-pill {
+      position: fixed; left: 16px; bottom: 16px; z-index: 50;
+      background: rgba(15, 23, 42, 0.88); color: #F8FAFC; padding: 7px 14px;
+      border-radius: 999px; font-size: 0.78rem; text-decoration: none;
+    }
+    header { background: #fff; border-bottom: 1px solid var(--border); padding: 16px 24px; }
+    .head-in { max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 800; font-size: 1.1rem; color: var(--forest); }
+    .wrap { max-width: 1040px; margin: 36px auto 72px; padding: 0 24px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+    h1 { font-size: 1.8rem; line-height: 1.25; margin-bottom: 8px; }
+    .sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 24px; }
+    .q { margin-bottom: 22px; }
+    .q-label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; }
+    .slider-row { display: flex; align-items: center; gap: 14px; }
+    .slider-row input { flex: 1; accent-color: var(--forest); }
+    .val-badge { font-size: 1.3rem; font-weight: 800; color: var(--forest); min-width: 78px; text-align: right; }
+    .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .opt {
+      border: 1.5px solid var(--border); background: #fff; padding: 12px 10px; border-radius: 8px; text-align: center;
+    }
+    .opt strong { display: block; font-size: 0.9rem; }
+    .opt span { font-size: 0.76rem; color: var(--muted); }
+    .opt.on { border-color: var(--forest); background: #ECFDF5; }
+
+    .result { background: var(--forest); color: #F0FDF4; border-radius: 14px; padding: 28px; }
+    .res-k { font-size: 0.84rem; color: #BBF7D0; }
+    .res-big { font-size: 2.3rem; font-weight: 800; margin: 4px 0 6px; color: #FDE68A; }
+    .res-grid { border-top: 1px solid rgba(255,255,255,0.18); border-bottom: 1px solid rgba(255,255,255,0.18); padding: 14px 0; margin: 16px 0 20px; display: grid; gap: 8px; font-size: 0.88rem; }
+    .res-row { display: flex; justify-content: space-between; }
+    .lead input {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1); color: #fff; margin-bottom: 10px;
+    }
+    .lead input::placeholder { color: #BBF7D0; }
+    .lead button { width: 100%; background: var(--amber); color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 700; }
+    .lead-ok { display: none; margin-top: 10px; background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; font-size: 0.85rem; }
+    @media (max-width: 820px) { .wrap, .opts { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a href="../../index.html" class="back-pill">← Back to Portfolio</a>
+  <header>
+    <div class="head-in">
+      <div class="brand">HeliosGrid Solar (Concept Demo)</div>
+      <div style="font-size:0.84rem;color:var(--muted);">Instant Residential Solar ROI Calculator</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>See how much solar can save your home</h1>
+      <p class="sub">Adjust your average electric bill and roof exposure to preview system sizing, federal tax credit, and 25-year savings.</p>
+
+      <div class="q">
+        <label class="q-label" for="bill">1. Average Monthly Electric Bill</label>
+        <div class="slider-row">
+          <input id="bill" type="range" min="80" max="600" step="10" value="220" />
+          <div class="val-badge" id="bill-out">$220</div>
+        </div>
+      </div>
+
+      <div class="q">
+        <span class="q-label">2. Roof Sunlight Exposure</span>
+        <div class="opts" id="sun-opts">
+          <button type="button" class="opt on" data-eff="1.0"><strong>Full Sun</strong><span>South / West facing</span></button>
+          <button type="button" class="opt" data-eff="0.85"><strong>Partial Shade</strong><span>Morning/afternoon trees</span></button>
+          <button type="button" class="opt" data-eff="0.72"><strong>Mostly Shaded</strong><span>Heavy tree canopy</span></button>
+        </div>
+      </div>
+
+      <div class="q" style="margin-bottom:0;">
+        <label class="q-label"><input type="checkbox" id="battery" /> Include Home Backup Battery (+$11,500 before tax credit)</label>
+      </div>
+    </section>
+
+    <aside class="result">
+      <div class="res-k">Estimated 25-Year Net Savings</div>
+      <div class="res-big" id="net-save">$41,800</div>
+      <div class="res-grid">
+        <div class="res-row"><span>Recommended System Size</span><strong id="sys-kw">7.2 kW</strong></div>
+        <div class="res-row"><span>Est. 30% Federal Tax Credit</span><strong id="tax-cr">$6,048</strong></div>
+        <div class="res-row"><span>Estimated Payback Period</span><strong id="payback">6.4 years</strong></div>
+      </div>
+      <form class="lead" id="lead-form">
+        <input type="text" id="zip" placeholder="Your ZIP Code (e.g. 78701)" required />
+        <input type="email" id="email" placeholder="Email for custom roof report" required />
+        <button type="submit">Get My Custom Solar Report</button>
+        <div class="lead-ok" id="lead-ok">Report generated for your ZIP code (interactive demo).</div>
+      </form>
+    </aside>
+  </main>
+
+  <script>
+    let eff = 1.0;
+    const billEl = document.getElementById('bill');
+    const batEl = document.getElementById('battery');
+
+    function calc() {
+      const bill = Number(billEl.value);
+      document.getElementById('bill-out').textContent = '$' + bill;
+      const kw = Number(((bill / 30.5) / eff).toFixed(1));
+      const gross = kw * 2800 + (batEl.checked ? 11500 : 0);
+      const credit = Math.round(gross * 0.3);
+      const netCost = gross - credit;
+      const annualSave = Math.round(bill * 12 * 0.88);
+      const net25 = Math.max(0, annualSave * 25 - netCost);
+      const payback = (netCost / annualSave).toFixed(1);
+
+      document.getElementById('sys-kw').textContent = kw + ' kW';
+      document.getElementById('tax-cr').textContent = '$' + credit.toLocaleString('en-US');
+      document.getElementById('net-save').textContent = '$' + net25.toLocaleString('en-US');
+      document.getElementById('payback').textContent = payback + ' years';
+    }
+
+    document.querySelectorAll('#sun-opts .opt').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#sun-opts .opt').forEach((x) => x.classList.remove('on'));
+        b.classList.add('on');
+        eff = Number(b.dataset.eff);
+        calc();
+      });
+    });
+    billEl.addEventListener('input', calc);
+    batEl.addEventListener('change', calc);
+    document.getElementById('lead-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('lead-ok').style.display = 'block';
+      e.target.reset();
+    });
+    calc();
+  </script>
+</body>
+</html>

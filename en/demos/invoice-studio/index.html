@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerPulse — Interactive USD Invoice & Proposal Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --navy: #0F2942; --bg: #F1F5F9; --border: #CBD5E1; --ink: #0F172A; --muted: #475569; --green: #059669; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Inter", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; font-variant-numeric: tabular-nums; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { background: var(--navy); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .topbar a { color: #CBD5E1; text-decoration: none; font-size: 0.84rem; margin-right: 14px; }
+    .btn { padding: 8px 14px; border-radius: 7px; border: none; font-size: 0.84rem; font-weight: 700; }
+    .btn-g { background: var(--green); color: #fff; }
+    .btn-w { background: rgba(255,255,255,0.16); color: #fff; }
+
+    .grid { max-width: 1200px; margin: 24px auto 56px; padding: 0 20px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 24px; align-items: start; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+    .panel h2 { font-size: 1rem; margin-bottom: 14px; color: var(--navy); }
+    .fg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.88rem; }
+    .item-r { display: grid; grid-template-columns: 1.8fr 0.6fr 0.9fr auto; gap: 8px; margin-bottom: 8px; }
+    .del { background: #FEE2E2; color: #B91C1C; border: none; width: 30px; border-radius: 6px; font-weight: 700; }
+
+    .inv { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 30px; }
+    .inv-top { display: flex; justify-content: space-between; border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 18px; }
+    .inv-title { font-size: 1.5rem; font-weight: 800; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 16px 0; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #E2E8F0; }
+    th { background: #F8FAFC; text-align: left; }
+    .num { text-align: right; }
+    .sum { margin-left: auto; width: 220px; display: grid; gap: 6px; font-size: 0.9rem; }
+    .sum-row { display: flex; justify-content: space-between; }
+    .sum-tot { border-top: 2px solid var(--navy); padding-top: 8px; font-weight: 800; font-size: 1.08rem; color: var(--navy); }
+
+    @media print { .topbar, .editor { display: none !important; } .grid { display: block; margin: 0; } .inv { border: none; padding: 0; } body { background: #fff; } }
+    @media (max-width: 900px) { .grid, .fg { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div><a href="../../index.html">← Portfolio</a><strong>LedgerPulse Invoice Studio</strong></div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-w" id="csv-btn">Export CSV</button>
+      <button type="button" class="btn btn-g" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel editor">
+      <h2>Invoice Details</h2>
+      <div class="fg">
+        <div><label>Client Name</label><input id="c-name" type="text" value="Acme Digital LLC (Demo)" /></div>
+        <div><label>Invoice #</label><input id="inv-no" type="text" value="INV-2026-041" /></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:0.88rem;">Line Items</strong>
+        <button type="button" id="add-btn" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;padding:5px 10px;border-radius:6px;font-size:0.8rem;font-weight:700;">+ Add Item</button>
+      </div>
+      <div id="rows"></div>
+      <div style="margin-top:14px;font-size:0.86rem;">
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="tax" checked /> Apply 8% Sales Tax</label>
+      </div>
+    </section>
+
+    <section class="inv">
+      <div class="inv-top">
+        <div><div class="inv-title">INVOICE</div><div style="font-size:0.84rem;color:#475569;">Michael Yang · Software Studio</div></div>
+        <div style="text-align:right;font-size:0.84rem;color:#475569;">
+          <div>No: <strong id="p-no"></strong></div>
+          <div>Bill To: <strong id="p-client"></strong></div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+        <tbody id="p-body"></tbody>
+      </table>
+      <div class="sum">
+        <div class="sum-row"><span>Subtotal</span><span id="p-sub">$0</span></div>
+        <div class="sum-row"><span>Tax (8%)</span><span id="p-tax">$0</span></div>
+        <div class="sum-row sum-tot"><span>Total Due</span><span id="p-tot">$0</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let items = [
+      { name: 'Responsive SaaS Landing Page Build', qty: 1, price: 480 },
+      { name: 'Interactive Pricing & ROI Calculator', qty: 1, price: 220 },
+      { name: 'Cloudflare Pages Deployment & SEO', qty: 1, price: 90 },
+    ];
+    const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
+
+    function renderPrev() {
+      document.getElementById('p-client').textContent = document.getElementById('c-name').value;
+      document.getElementById('p-no').textContent = document.getElementById('inv-no').value;
+      const tb = document.getElementById('p-body');
+      tb.innerHTML = '';
+      let sub = 0;
+      items.forEach((it) => {
+        const amt = (Number(it.qty) || 0) * (Number(it.price) || 0);
+        sub += amt;
+        tb.innerHTML += `<tr><td>${it.name}</td><td class="num">${it.qty}</td><td class="num">${fmt(it.price)}</td><td class="num">${fmt(amt)}</td></tr>`;
+      });
+      const tax = document.getElementById('tax').checked ? sub * 0.08 : 0;
+      document.getElementById('p-sub').textContent = fmt(sub);
+      document.getElementById('p-tax').textContent = fmt(tax);
+      document.getElementById('p-tot').textContent = fmt(sub + tax);
+    }
+
+    function renderEd() {
+      const box = document.getElementById('rows');
+      box.innerHTML = '';
+      items.forEach((it, i) => {
+        const d = document.createElement('div');
+        d.className = 'item-r';
+        d.innerHTML = `<input type="text" value="${it.name}" data-k="name"/><input type="number" min="1" value="${it.qty}" data-k="qty"/><input type="number" min="0" value="${it.price}" data-k="price"/><button type="button" class="del">×</button>`;
+        d.querySelectorAll('input').forEach((inp) => inp.addEventListener('input', (e) => { items[i][e.target.dataset.k] = e.target.value; renderPrev(); }));
+        d.querySelector('.del').onclick = () => { if (items.length > 1) { items.splice(i, 1); renderEd(); renderPrev(); } };
+        box.appendChild(d);
+      });
+    }
+
+    document.getElementById('c-name').oninput = renderPrev;
+    document.getElementById('inv-no').oninput = renderPrev;
+    document.getElementById('tax').onchange = renderPrev;
+    document.getElementById('add-btn').onclick = () => { items.push({ name: 'Custom Automation Module', qty: 1, price: 150 }); renderEd(); renderPrev(); };
+    document.getElementById('csv-btn').onclick = () => {
+      const rows = [['Description', 'Qty', 'Rate', 'Amount'], ...items.map((x) => [x.name, x.qty, x.price, x.qty * x.price])];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' }));
+      a.download = 'invoice.csv';
+      a.click();
+    };
+    renderEd(); renderPrev();
+  </script>
+</body>
+</html>
