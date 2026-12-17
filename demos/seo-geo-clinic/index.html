@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>醫療保健專業個人網站 — SEO & AI GEO 爬蟲友善改版示範</title>
+  <meta name="description" content="專為醫療保健專業人士設計的純語意 HTML 個人網站與衛教部落格示範：100% 支援 Google SEO 索引、Schema.org JSON-LD 與 AI GEO（ChatGPT / Gemini / Perplexity）完整讀取。" />
+  <meta name="robots" content="index, follow, max-snippet:-1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Real Schema.org JSON-LD for Google SEO & AI GEO -->
+  <script type="application/ld+json" id="jsonld-data">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "MedicalWebPage",
+        "name": "醫療保健衛教專欄與專業介紹（SEO & AI GEO 示範頁）",
+        "inLanguage": "zh-Hant-TW",
+        "about": {
+          "@type": "MedicalSpecialty",
+          "name": "預防醫學與健康照護"
+        },
+        "lastReviewed": "2026-12-17"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "為什麼原本的 Wix 網站容易讓 Google 爬蟲或 AI 讀不到內容？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "部分 Wix 動態渲染區塊、缺少語意化 H1/H2 標籤、未設定結構化資料（JSON-LD）或 robots.txt 阻擋 AI 爬蟲，都會導致搜尋引擎與大型語言模型無法正確擷取核心文章與專業經歷。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "改版成純語意靜態架構並加入 GEO 優化有什麼好處？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "頁面原始碼直接包含完整純文字、Schema.org 結構化資料與 llms.txt 索引檔，Google 與 ChatGPT / Gemini / Perplexity 都能零延遲讀取並正確引用您的專業文章，且託管於 Cloudflare Pages 主機費為 0 元。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #F8FAF9;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --teal: #0F766E;
+      --teal-soft: #F0FDFA;
+      --border: #CBD5E1;
+      --code-bg: #0B1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    button { font: inherit; cursor: pointer; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    /* Mode Switcher Bar */
+    .mode-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 12px 0;
+      border-bottom: 1px solid #1E293B;
+    }
+    .mode-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .mode-label { font-size: 0.88rem; font-weight: 700; color: #99F6E4; }
+    .mode-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .m-btn {
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #1E293B;
+      color: #CBD5E1;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .m-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    /* Human View */
+    .hero {
+      padding: 52px 0 40px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--teal-soft) 0%, #FFFFFF 100%);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--teal);
+      background: #CCFBF1;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.3; margin-bottom: 14px; }
+    .hero p { color: var(--muted); max-width: 64ch; font-size: 1rem; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .metric {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .metric strong { display: block; font-size: 1.15rem; color: var(--teal); }
+    .metric span { font-size: 0.8rem; color: var(--muted); }
+
+    .content-sec { padding: 44px 0; }
+    .article-grid { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 28px; align-items: start; }
+    article.post {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    article.post h2 { font-size: 1.3rem; margin-bottom: 12px; color: var(--ink); }
+    article.post h3 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--teal); }
+    article.post p { color: var(--muted); font-size: 0.94rem; margin-bottom: 10px; }
+
+    .faq-list { margin-top: 16px; display: grid; gap: 12px; }
+    .faq-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+    .faq-item dt { font-weight: 700; font-size: 0.94rem; margin-bottom: 4px; }
+    .faq-item dd { font-size: 0.88rem; color: var(--muted); }
+
+    aside.checklist {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    aside.checklist h2 { font-size: 1rem; margin-bottom: 12px; color: var(--teal); }
+    aside.checklist ul { list-style: none; display: grid; gap: 10px; font-size: 0.86rem; }
+    aside.checklist li::before { content: "✓ "; color: var(--teal); font-weight: 900; }
+
+    /* Crawler / GEO Inspector View */
+    .crawler-view {
+      display: none;
+      padding: 32px 0 60px;
+    }
+    .crawler-view.show { display: block; }
+    .code-card {
+      background: var(--code-bg);
+      color: #E2E8F0;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .code-card h3 { color: #5EEAD4; font-size: 0.95rem; margin-bottom: 10px; }
+    .code-card pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 800px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .article-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mode-bar">
+    <div class="container mode-inner">
+      <div class="mode-label">SEO &amp; AI GEO 爬蟲友善改版示範（點擊切換視角）</div>
+      <div class="mode-btns">
+        <button type="button" class="m-btn active" data-mode="human">人類瀏覽視角</button>
+        <button type="button" class="m-btn" data-mode="crawler">Google / AI 爬蟲（GEO）視角</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="human-view">
+    <header class="hero">
+      <div class="container">
+        <span class="badge">純語意 HTML5 ＋ Schema.org ＋ llms.txt 架構</span>
+        <h1>讓 Google 搜尋與 ChatGPT／Gemini<br />100% 讀懂您的醫療保健專業文章</h1>
+        <p>針對 Wix 網站常見的動態渲染阻礙與結構化資料缺失問題，本示範展示如何以「零 JS 阻擋、純語意 HTML 原始碼」呈現醫療保健個人網站與部落格，讓搜尋引擎與 AI 助理精準收錄並引用。</p>
+
+        <div class="metrics">
+          <div class="metric"><strong>100% 可讀</strong><span>無需執行 JS 即可抓取全文</span></div>
+          <div class="metric"><strong>JSON-LD</strong><span>內建 MedicalWebPage &amp; FAQ</span></div>
+          <div class="metric"><strong>AI GEO 就緒</strong><span>支援 llms.txt 與 GPTBot</span></div>
+          <div class="metric"><strong>NT$0 / 月</strong><span>可保留網域、零主機月費</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container content-sec">
+      <div class="article-grid">
+        <article class="post">
+          <h2>範例衛教文章：從 Wix 搬遷或優化至 SEO / GEO 友善架構</h2>
+          <p>當潛在個案在 Google 搜尋症狀，或直接詢問 ChatGPT、Perplexity 與 Gemini「推薦台北專業的醫療保健文章／諮詢」時，AI 爬蟲只會擷取**原始 HTML 中清晰可讀的結構化文字**。</p>
+
+          <h3>1. 為什麼許多 Wix 網站會被 AI 爬蟲略過？</h3>
+          <p>動態載入的文字容器、過深的嵌套 div、未開啟正確的 `robots.txt` 權限，或是缺少 `FAQPage` 與 `Person` 結構化標記，常導致 AI 抓不到核心段落。</p>
+
+          <h3>2. 本專案改版交付的 4 大核心項目</h3>
+          <p>完整保留您原有的品牌視覺與文章內容，但底層升級為標準語意 HTML、自動產生 `sitemap.xml` 與 `llms.txt`、並完成 Google Search Console 索引驗證。</p>
+
+          <dl class="faq-list">
+            <div class="faq-item">
+              <dt>Q1：原本的網址（網域）和歷史文章可以完整保留嗎？</dt>
+              <dd>可以！我們會將原網域無痛指向新架構，並設定好 301 轉址與 Canonical 標籤，避免既有搜尋權重流失。</dd>
+            </div>
+            <div class="faq-item">
+              <dt>Q2：改版後我自己要新增部落格文章會不會很麻煩？</dt>
+              <dd>不會，我們可搭配簡易後台（或 Google 文件 / Notion / Markdown 同步），讓您像寫文件一樣輕鬆發文並自動更新 SEO 結構。</dd>
+            </div>
+          </dl>
+        </article>
+
+        <aside class="checklist">
+          <h2>SEO &amp; AI GEO 驗收清單</h2>
+          <ul>
+            <li>Google Search Console 網址檢驗「可建立索引」</li>
+            <li>Meta Title / Description / Open Graph 完整配置</li>
+            <li>Schema.org JSON-LD（Person / Article / FAQ）通過 Google 複合式搜尋測試</li>
+            <li>robots.txt 明確開放 Googlebot、GPTBot、ClaudeBot、PerplexityBot</li>
+            <li>網站根目錄配置標準 `llms.txt` 供 AI 摘要引用</li>
+            <li>自動產出 `sitemap.xml` 並完成提交</li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <section id="crawler-view" class="crawler-view">
+    <div class="container">
+      <div class="code-card">
+        <h3>1. 實際嵌入本頁 &lt;head&gt; 的 Schema.org JSON-LD（Google &amp; AI 直接讀取）</h3>
+        <pre id="jsonld-preview"></pre>
+      </div>
+      <div class="code-card">
+        <h3>2. 為 AI 搜尋引擎（GEO）配置之 /llms.txt 範例</h3>
+        <pre># 醫療保健專業個人網站（範例）
+> 提供專業衛教文章、臨床保健知識與線上諮詢資訊。
+
+## 核心頁面
+- [關於我與專業資歷](/about): 醫療保健背景、專長領域與服務項目
+- [衛教文章專欄](/blog): 完整原創健康照護文章（純語意 HTML，無 JS 阻擋）
+- [常見問答 FAQ](/faq): 結構化問答，供 AI 精準摘要引用</pre>
+      </div>
+      <div class="code-card">
+        <h3>3. 開放 Google 與主流 AI 爬蟲的 /robots.txt 設定</h3>
+        <pre>User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://your-domain.com/sitemap.xml</pre>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('jsonld-preview').textContent =
+      document.getElementById('jsonld-data').textContent.trim();
+
+    const btns = document.querySelectorAll('.m-btn');
+    const human = document.getElementById('human-view');
+    const crawler = document.getElementById('crawler-view');
+
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        btns.forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        const isCrawler = b.dataset.mode === 'crawler';
+        human.style.display = isCrawler ? 'none' : 'block';
+        crawler.classList.toggle('show', isCrawler);
+      });
+    });
+  </script>
+</body>
+</html>
