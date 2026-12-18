@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高轉換一頁式購物網站範例｜多入組優惠＋快速結帳流程</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F7;
+      --surface: #FFFFFF;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --accent: #C2410C;
+      --accent-dark: #9A3412;
+      --accent-soft: #FFF7ED;
+      --green: #047857;
+      --border: #E7E5E4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      font-variant-numeric: tabular-nums;
+      padding-bottom: 84px;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+
+    .promo-strip {
+      background: #1C1917;
+      color: #FEF3C7;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px 16px;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      height: 62px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-weight: 900; font-size: 1.1rem; }
+    .nav-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .hero { padding: 48px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+    .product-stage {
+      background: linear-gradient(135deg, #292524 0%, #44403C 100%);
+      color: #FAF9F7;
+      border-radius: 16px;
+      padding: 36px 28px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stage-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      width: fit-content;
+    }
+    .stage-title { font-size: 1.55rem; font-weight: 900; margin: 14px 0 8px; }
+    .stage-sub { font-size: 0.9rem; color: #D6D3D1; }
+    .trust-row { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: #FDE68A; }
+
+    .hero-info h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.28; margin-bottom: 12px; }
+    .hero-info p { color: var(--muted); font-size: 0.96rem; margin-bottom: 18px; }
+    .price-line { display: flex; align-items: baseline; gap: 10px; margin-bottom: 20px; }
+    .price-main { font-size: 1.8rem; font-weight: 900; color: var(--accent); }
+    .price-old { text-decoration: line-through; color: #A8A29E; font-size: 1rem; }
+
+    .points { list-style: none; display: grid; gap: 8px; font-size: 0.9rem; margin-bottom: 24px; }
+    .points li::before { content: "✓ "; color: var(--green); font-weight: 900; }
+
+    /* Checkout Section */
+    .checkout-wrap {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      box-shadow: 0 8px 28px rgba(28, 25, 23, 0.05);
+    }
+    .sec-h { font-size: 1.15rem; font-weight: 900; margin-bottom: 14px; }
+
+    .tier-list { display: grid; gap: 10px; margin-bottom: 22px; }
+    .tier {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      text-align: left;
+    }
+    .tier.on { border-color: var(--accent); background: var(--accent-soft); }
+    .tier strong { display: block; font-size: 0.96rem; }
+    .tier small { color: var(--muted); font-size: 0.8rem; }
+    .tier-price { font-weight: 900; color: var(--accent-dark); font-size: 1.05rem; }
+
+    .fg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    .field input, .field select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.9rem;
+    }
+
+    .summary-box {
+      background: #FAF9F7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sum-rows { display: grid; gap: 8px; font-size: 0.9rem; }
+    .sum-row { display: flex; justify-content: space-between; }
+    .sum-tot {
+      border-top: 2px solid var(--ink);
+      padding-top: 10px;
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--accent-dark);
+    }
+    .pay-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .pay-btn:hover { background: var(--accent-dark); }
+    .order-ok {
+      display: none;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 820px) {
+      .hero, .checkout-wrap, .fg { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo-strip">滿 NT$1,500 全館免運｜支援 7-11 超商取貨付款、信用卡與 LINE Pay（一頁式電商概念展示）</div>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">森日選物（一頁式電商示範）</div>
+      <a href="#checkout" class="nav-btn">立即選購方案</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="product-stage">
+        <span class="stage-tag">批發零售業・高轉換一頁式購物示範</span>
+        <div>
+          <div class="stage-title">真空鈦金屬保溫隨行杯 500ml</div>
+          <div class="stage-sub">此區可放您的主打商品實拍圖輪播、開箱短片與規格重點，手機滑動即看即買，不需跳轉繁雜購物車。</div>
+        </div>
+        <div class="trust-row">
+          <span>✓ 30 秒快速下單</span>
+          <span>✓ 串接綠界 / 藍新金流</span>
+          <span>✓ 自動寫入出貨試算表</span>
+        </div>
+      </div>
+
+      <div class="hero-info">
+        <h1>專為廣告導流打造的<br />高轉換一頁式購物頁</h1>
+        <p>減少結帳流失率！將商品亮點、多入組階梯優惠與結帳表單整合於同一頁，顧客從看懂商品到完成下單不用 1 分鐘。</p>
+        <div class="price-line">
+          <span class="price-main">NT$890 起</span>
+          <span class="price-old">原價 NT$1,280</span>
+        </div>
+        <ul class="points">
+          <li>自動計算多入組團購優惠與滿額免運門檻</li>
+          <li>支援超商取貨付款、信用卡（綠界 / 藍新）與 LINE Pay 串接</li>
+          <li>訂單成立即時發送 Email / LINE 通知，後台可一鍵匯出物流出貨單</li>
+        </ul>
+        <a href="#checkout" class="nav-btn" style="display:inline-block;padding:12px 24px;">前往下方試用快速結帳</a>
+      </div>
+    </section>
+
+    <section id="checkout" class="checkout-wrap">
+      <div>
+        <div class="sec-h">1. 選擇優惠組合方案</div>
+        <div class="tier-list" id="tiers">
+          <button type="button" class="tier" data-name="單入體驗組（1 入）" data-price="890">
+            <div><strong>單入體驗組（1 入）</strong><small>適合初次試用｜運費 NT$80</small></div>
+            <span class="tier-price">NT$890</span>
+          </button>
+          <button type="button" class="tier on" data-name="熱銷雙入組（2 入・現省 $200＋免運）" data-price="1580">
+            <div><strong>熱銷雙入組（2 入）</strong><small>平均每入 $790｜達免運門檻</small></div>
+            <span class="tier-price">NT$1,580</span>
+          </button>
+          <button type="button" class="tier" data-name="團購四入組（4 入・現省 $680＋免運）" data-price="2880">
+            <div><strong>團購四入組（4 入）</strong><small>平均每入 $720｜最划算組合</small></div>
+            <span class="tier-price">NT$2,880</span>
+          </button>
+        </div>
+
+        <div class="sec-h">2. 填寫收件與付款方式</div>
+        <form id="order-form">
+          <div class="fg">
+            <div class="field"><label for="o-name">收件人姓名</label><input id="o-name" type="text" placeholder="請輸入真實姓名" required /></div>
+            <div class="field"><label for="o-phone">手機號碼</label><input id="o-phone" type="tel" placeholder="0912-345-678" required /></div>
+          </div>
+          <div class="fg">
+            <div class="field">
+              <label for="o-ship">配送方式</label>
+              <select id="o-ship">
+                <option value="cvs">7-11 超商取貨付款</option>
+                <option value="home">黑貓宅急便到府</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="o-pay">付款方式</label>
+              <select id="o-pay">
+                <option>信用卡線上刷卡（綠界 / 藍新）</option>
+                <option>LINE Pay 行動支付</option>
+                <option>超商取貨付款</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label for="o-addr">門市名稱或收件地址</label>
+            <input id="o-addr" type="text" placeholder="例如：7-11 松菸門市 或 桃園市龜山區..." required />
+          </div>
+          <button type="submit" class="pay-btn" id="submit-btn">立即下單結帳 — NT$1,580</button>
+        </form>
+      </div>
+
+      <aside class="summary-box">
+        <div>
+          <div class="sec-h">訂單金額明細</div>
+          <div class="sum-rows">
+            <div class="sum-row"><span>已選方案</span><strong id="s-name">熱銷雙入組（2 入）</strong></div>
+            <div class="sum-row"><span>商品小計</span><span id="s-sub">NT$1,580</span></div>
+            <div class="sum-row"><span>運費（滿 $1,500 免運）</span><span id="s-ship">免運 NT$0</span></div>
+            <div class="sum-row sum-tot"><span>應付總金額</span><span id="s-tot">NT$1,580</span></div>
+          </div>
+        </div>
+        <div class="order-ok" id="order-ok"></div>
+        <div style="font-size:0.8rem;color:var(--muted);">
+          本頁面為澄格軟體開發之一頁式購物網站示範，正式專案將串接您的真實金流、物流與後台訂單管理系統。
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    let selectedName = '熱銷雙入組（2 入・現省 $200＋免運）';
+    let selectedPrice = 1580;
+
+    function updateSum() {
+      const ship = selectedPrice >= 1500 ? 0 : 80;
+      const tot = selectedPrice + ship;
+      document.getElementById('s-name').textContent = selectedName;
+      document.getElementById('s-sub').textContent = 'NT$' + selectedPrice.toLocaleString('zh-TW');
+      document.getElementById('s-ship').textContent = ship === 0 ? '免運 NT$0' : 'NT$' + ship;
+      document.getElementById('s-tot').textContent = 'NT$' + tot.toLocaleString('zh-TW');
+      document.getElementById('submit-btn').textContent = '立即下單結帳 — NT$' + tot.toLocaleString('zh-TW');
+    }
+
+    document.querySelectorAll('#tiers .tier').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tiers .tier').forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        selectedName = btn.dataset.name;
+        selectedPrice = Number(btn.dataset.price);
+        updateSum();
+      });
+    });
+
+    document.getElementById('order-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('o-name').value.trim();
+      const pay = document.getElementById('o-pay').value;
+      const ok = document.getElementById('order-ok');
+      ok.innerHTML = `<strong>模擬訂單已成立！</strong><br/>收件人：${name}<br/>方案：${selectedName}<br/>付款：${pay}（正式版將導向金流付款並寫入後台）`;
+      ok.style.display = 'block';
+      e.target.reset();
+    });
+    updateSum();
+  </script>
+</body>
+</html>
