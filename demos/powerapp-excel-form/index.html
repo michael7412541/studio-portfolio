@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power App × Excel 資料輸入表格介面互動雛形</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ms-purple: #742774;
+      --ms-purple-dark: #5B1E5B;
+      --ms-green: #107C41;
+      --bg: #F3F2F1;
+      --surface: #FFFFFF;
+      --ink: #201F1E;
+      --muted: #605E5C;
+      --border: #E1DFDD;
+      --danger: #A4262C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    /* Power Apps Fluent Topbar */
+    .app-bar {
+      background: var(--ms-purple);
+      color: #fff;
+      padding: 13px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .app-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+    .app-badge {
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 124, 65, 0.9);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .workspace {
+      max-width: 1220px;
+      margin: 22px auto 48px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head h1, .card-head h2 { font-size: 1.05rem; font-weight: 800; }
+    .card-head span { font-size: 0.8rem; color: var(--muted); }
+
+    .fg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #C8C6C4;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--ms-purple); }
+    .err-msg { font-size: 0.78rem; color: var(--danger); margin-top: 4px; display: none; }
+
+    .auto-calc {
+      background: #FAF9F8;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .auto-calc span { font-size: 0.85rem; color: var(--muted); }
+    .auto-calc strong { font-size: 1.25rem; color: var(--ms-purple); }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn-primary {
+      flex: 2;
+      background: var(--ms-purple);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .btn-primary:hover { background: var(--ms-purple-dark); }
+    .btn-ghost {
+      flex: 1;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #C8C6C4;
+      padding: 11px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    /* Right: Synced Excel Table Preview */
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: #FAF9F8;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kpi span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .kpi strong { font-size: 1.12rem; color: var(--ink); }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar input {
+      flex: 1;
+      min-width: 180px;
+      padding: 7px 11px;
+      border: 1px solid #C8C6C4;
+      border-radius: 5px;
+      font-size: 0.85rem;
+    }
+    .btn-excel {
+      background: var(--ms-green);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 520px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #F3F2F1; color: var(--muted); font-weight: 700; font-size: 0.78rem; }
+    td.num, th.num { text-align: right; }
+    tr.just-added { background: #DFF6DD; }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .toast {
+      display: none;
+      margin-top: 12px;
+      background: #DFF6DD;
+      color: #107C10;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .workspace, .fg { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-title">
+      <span>Power App × Excel 資料輸入介面</span>
+      <span class="app-badge">互動介面流程雛形</span>
+    </div>
+    <span class="sync-pill">● 即時同步 Excel 表格（OneDrive / SharePoint）</span>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Structured Input Form -->
+    <section class="card">
+      <div class="card-head">
+        <h1>新增資料表單（防呆驗證）</h1>
+        <span>填寫送出即寫入右側 Excel</span>
+      </div>
+
+      <form id="entry-form">
+        <div class="fg">
+          <div class="field" style="margin-bottom:0;">
+            <label for="f-date">登錄日期 *</label>
+            <input id="f-date" type="date" required />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="f-dept">類別／部門 *</label>
+            <select id="f-dept">
+              <option>業務部</option>
+              <option>採購部</option>
+              <option>行政管理</option>
+              <option>倉儲物流</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-item">項目／品名說明 *</label>
+          <input id="f-item" type="text" placeholder="例如：A4 影印紙採購、客戶專案請款..." required />
+        </div>
+
+        <div class="fg">
+          <div class="field" style="margin-bottom:0;">
+            <label for="f-qty">數量 *</label>
+            <input id="f-qty" type="number" min="1" value="1" required />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="f-price">單價（NT$）*</label>
+            <input id="f-price" type="number" min="0" step="10" value="1500" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-note">備註（選填）</label>
+          <input id="f-note" type="text" placeholder="填寫發票號碼或經手人..." />
+        </div>
+
+        <div class="auto-calc">
+          <span>系統自動計算小計（防公式誤改）</span>
+          <strong id="calc-sub">NT$1,500</strong>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">寫入 Excel 試算表</button>
+          <button type="button" class="btn-ghost" id="reset-btn">清空表單</button>
+        </div>
+        <div class="toast" id="toast">✓ 已成功寫入右側 Excel 資料表！</div>
+      </form>
+    </section>
+
+    <!-- Right: Synced Excel Table -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Excel 同步資料預覽（Table1）</h2>
+        <span>正式版直接綁定您的 .xlsx 檔案</span>
+      </div>
+
+      <div class="kpi-bar">
+        <div class="kpi"><span>總資料筆數</span><strong id="k-count">0 筆</strong></div>
+        <div class="kpi"><span>累計總金額</span><strong id="k-total">NT$0</strong></div>
+        <div class="kpi"><span>最後同步狀態</span><strong style="color:#107C41;">已同步</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" type="text" placeholder="即時搜尋品項、部門或備註..." />
+        <button type="button" class="btn-excel" id="export-btn">匯出 Excel (.csv)</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>部門</th>
+              <th>項目說明</th>
+              <th class="num">數量</th>
+              <th class="num">小計</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('f-date').value = today;
+
+      let rows = [
+        { date: today, dept: '採購部', item: '辦公耗材月度補貨', qty: 2, price: 1850, note: '已核銷', fresh: false },
+        { date: today, dept: '業務部', item: '高雄客戶拜訪差旅費', qty: 1, price: 2400, note: '高鐵來回', fresh: false },
+      ];
+
+      const qtyEl = document.getElementById('f-qty');
+      const priceEl = document.getElementById('f-price');
+      const calcEl = document.getElementById('calc-sub');
+      const searchEl = document.getElementById('search');
+      const fmt = (n) => 'NT$' + Math.round(n).toLocaleString('zh-TW');
+
+      function updateCalc() {
+        const sub = (Number(qtyEl.value) || 0) * (Number(priceEl.value) || 0);
+        calcEl.textContent = fmt(sub);
+      }
+
+      function renderTable() {
+        const q = searchEl.value.trim().toLowerCase();
+        const filtered = rows.filter((r) =>
+          !q || `${r.dept} ${r.item} ${r.note} ${r.date}`.toLowerCase().includes(q)
+        );
+
+        const totalAmt = rows.reduce((s, r) => s + r.qty * r.price, 0);
+        document.getElementById('k-count').textContent = rows.length + ' 筆';
+        document.getElementById('k-total').textContent = fmt(totalAmt);
+
+        const tbody = document.getElementById('tbody');
+        tbody.innerHTML = '';
+        filtered.forEach((r) => {
+          const origIdx = rows.indexOf(r);
+          const tr = document.createElement('tr');
+          if (r.fresh) tr.className = 'just-added';
+          tr.innerHTML = `
+            <td>${r.date}</td>
+            <td>${r.dept}</td>
+            <td><strong>${r.item}</strong>${r.note ? `<div style="font-size:0.74rem;color:#605E5C;">${r.note}</div>` : ''}</td>
+            <td class="num">${r.qty}</td>
+            <td class="num"><strong>${fmt(r.qty * r.price)}</strong></td>
+            <td class="num"><button type="button" class="del-btn" data-idx="${origIdx}">刪除</button></td>
+          `;
+          tr.querySelector('.del-btn').addEventListener('click', () => {
+            rows.splice(origIdx, 1);
+            renderTable();
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      qtyEl.addEventListener('input', updateCalc);
+      priceEl.addEventListener('input', updateCalc);
+      searchEl.addEventListener('input', renderTable);
+
+      document.getElementById('entry-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        rows.forEach((r) => (r.fresh = false));
+        rows.unshift({
+          date: document.getElementById('f-date').value,
+          dept: document.getElementById('f-dept').value,
+          item: document.getElementById('f-item').value.trim(),
+          qty: Number(qtyEl.value) || 1,
+          price: Number(priceEl.value) || 0,
+          note: document.getElementById('f-note').value.trim(),
+          fresh: true,
+        });
+        renderTable();
+        document.getElementById('f-item').value = '';
+        document.getElementById('f-note').value = '';
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        setTimeout(() => (toast.style.display = 'none'), 2500);
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        document.getElementById('entry-form').reset();
+        document.getElementById('f-date').value = today;
+        qtyEl.value = 1;
+        priceEl.value = 1500;
+        updateCalc();
+      });
+
+      document.getElementById('export-btn').addEventListener('click', () => {
+        const csvRows = [['日期', '部門', '項目說明', '數量', '單價', '小計', '備註']];
+        rows.forEach((r) => csvRows.push([r.date, r.dept, r.item, r.qty, r.price, r.qty * r.price, r.note]));
+        const csv = '\uFEFF' + csvRows.map((x) => x.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = 'powerapp_excel_sync.csv';
+        a.click();
+      });
+
+      updateCalc();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
