@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CartMargin — E-Commerce Profit, Fee &amp; Break-Even ROAS Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f6f3;
+      --surface: #ffffff;
+      --surface-subtle: #f9faf8;
+      --border: #e2e5de;
+      --ink: #121512;
+      --muted: #5a6159;
+      --emerald: #0f766e;
+      --emerald-bg: #e6f4f1;
+      --amber: #b45309;
+      --amber-bg: #fef3e2;
+      --coral: #be123c;
+      --coral-bg: #fce8ed;
+      --slate: #334155;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(18, 21, 18, 0.04), 0 8px 24px rgba(18, 21, 18, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .nav {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { background: var(--surface-subtle); border-color: #c8cec3; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover { background: var(--emerald); border-color: var(--emerald); }
+
+    .hero {
+      padding: 36px 0 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-top: 6px;
+      max-width: 600px;
+    }
+
+    .channel-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      background: #eaece6;
+      border-radius: 11px;
+      flex-wrap: wrap;
+    }
+
+    .channel-tab {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .channel-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 22px;
+      padding-bottom: 48px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-pad { padding: 22px; }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      gap: 10px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .num-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      padding: 0 8px;
+      height: 34px;
+      width: 106px;
+    }
+
+    .num-wrap span {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .num-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #dfe4da;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: var(--emerald);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+
+    .results-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi.highlight {
+      border-color: #b7dcd4;
+      background: linear-gradient(180deg, #ffffff 0%, #f3faf8 100%);
+    }
+
+    .kpi.loss {
+      border-color: #f3c1cd;
+      background: linear-gradient(180deg, #ffffff 0%, #fdf2f5 100%);
+    }
+
+    .kpi-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      margin-top: 6px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-good { background: var(--emerald-bg); color: var(--emerald); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
+    .badge-bad { background: var(--coral-bg); color: var(--coral); }
+
+    .bar-track {
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e9ece6;
+      margin: 12px 0 14px;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid #edf0ea;
+      font-size: 0.82rem;
+    }
+
+    .dot-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .monthly-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .m-stat .m-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .m-stat .m-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th.right, td.right { text-align: right; }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #eef0eb;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr.active-row { background: #f4faf8; font-weight: 600; }
+
+    .foot-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 2px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .monthly-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-mark">CM</div>
+        <span>CartMargin</span>
+        <span class="pill-tag">Interactive Demo</span>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn" id="copyBtn">Copy Summary</button>
+        <button type="button" class="btn btn-primary" id="csvBtn">Export CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>E-Commerce Profit &amp; Break-Even ROAS Calculator</h1>
+        <p>Model real unit economics across Shopify, Stripe, and Amazon FBA—including payment fees, shipping, ad spend, and return rates.</p>
+      </div>
+      <div class="channel-tabs" role="tablist" aria-label="Sales channel presets">
+        <button type="button" class="channel-tab active" data-channel="shopify">Shopify</button>
+        <button type="button" class="channel-tab" data-channel="stripe">Stripe Direct</button>
+        <button type="button" class="channel-tab" data-channel="amazon">Amazon FBA</button>
+        <button type="button" class="channel-tab" data-channel="custom">Custom</button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Left Inputs -->
+      <section class="card card-pad" aria-label="Unit economics inputs">
+        <div class="section-label">
+          <span>Order Economics</span>
+          <span class="mono" id="presetFeeLabel">2.9% + $0.30</span>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="priceRange">Retail Price (AOV)</label>
+            <div class="num-wrap"><span>$</span><input id="priceInput" type="number" min="10" max="500" step="1" value="84" /></div>
+          </div>
+          <input id="priceRange" type="range" min="10" max="300" step="1" value="84" />
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="cogsRange">Product Cost (COGS)</label>
+            <div class="num-wrap"><span>$</span><input id="cogsInput" type="number" min="1" max="300" step="0.5" value="22" /></div>
+          </div>
+          <input id="cogsRange" type="range" min="1" max="150" step="0.5" value="22" />
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="shipRange">Shipping &amp; Fulfillment</label>
+            <div class="num-wrap"><span>$</span><input id="shipInput" type="number" min="0" max="100" step="0.5" value="8.5" /></div>
+          </div>
+          <input id="shipRange" type="range" min="0" max="40" step="0.5" value="8.5" />
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-label"><span>Acquisition &amp; Channel</span></div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="adRange">Ad Spend per Order (CPA)</label>
+            <div class="num-wrap"><span>$</span><input id="adInput" type="number" min="0" max="200" step="1" value="19" /></div>
+          </div>
+          <input id="adRange" type="range" min="0" max="100" step="1" value="19" />
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="feePctRange">Platform / Processing Fee</label>
+            <div class="num-wrap"><input id="feePctInput" type="number" min="0" max="35" step="0.1" value="2.9" /><span>%</span></div>
+          </div>
+          <input id="feePctRange" type="range" min="0" max="25" step="0.1" value="2.9" />
+          <span class="field-hint">Fixed fee per order: <strong class="mono" id="fixedFeeReadout">$0.30</strong></span>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="returnRange">Return / Refund Rate</label>
+            <div class="num-wrap"><input id="returnInput" type="number" min="0" max="40" step="0.5" value="4" /><span>%</span></div>
+          </div>
+          <input id="returnRange" type="range" min="0" max="25" step="0.5" value="4" />
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-label"><span>Scale Projection</span></div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="ordersRange">Monthly Orders</label>
+            <div class="num-wrap"><input id="ordersInput" type="number" min="10" max="50000" step="10" value="650" /></div>
+          </div>
+          <input id="ordersRange" type="range" min="50" max="5000" step="10" value="650" />
+        </div>
+      </section>
+
+      <!-- Right Output -->
+      <section class="results-col">
+        <div class="kpi-grid">
+          <div class="kpi highlight" id="profitCard">
+            <div class="kpi-title">Net Profit / Order</div>
+            <div class="kpi-value mono" id="netProfitVal">$28.40</div>
+            <div class="kpi-sub"><span class="status-badge badge-good" id="healthBadge">Healthy</span> <span id="marginPctInline">33.8% margin</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-title">Break-Even ROAS</div>
+            <div class="kpi-value mono" id="beRoasVal">1.77x</div>
+            <div class="kpi-sub">Current ROAS: <strong class="mono" id="curRoasVal">4.42x</strong></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-title">Max Allowable CPA</div>
+            <div class="kpi-value mono" id="maxCpaVal">$47.40</div>
+            <div class="kpi-sub">Headroom before loss: <strong class="mono" id="headroomVal">$28.40</strong></div>
+          </div>
+        </div>
+
+        <!-- Stacked Breakdown -->
+        <div class="card card-pad">
+          <div class="section-label">
+            <span>Unit Economics Breakdown (% of Revenue)</span>
+            <span class="mono" id="revEcho">$84.00 / order</span>
+          </div>
+          <div class="bar-track" id="barTrack">
+            <div class="bar-seg" id="segCogs" style="background:#334155;"></div>
+            <div class="bar-seg" id="segShip" style="background:#64748b;"></div>
+            <div class="bar-seg" id="segFee" style="background:#94a3b8;"></div>
+            <div class="bar-seg" id="segAd" style="background:#d97706;"></div>
+            <div class="bar-seg" id="segRet" style="background:#e11d48;"></div>
+            <div class="bar-seg" id="segProfit" style="background:#0f766e;"></div>
+          </div>
+          <div class="legend" id="legendGrid"></div>
+
+          <div class="monthly-strip">
+            <div class="m-stat">
+              <div class="m-label">Monthly Revenue</div>
+              <div class="m-val mono" id="mRevVal">$54,600</div>
+            </div>
+            <div class="m-stat">
+              <div class="m-label">Monthly Ad Spend</div>
+              <div class="m-val mono" id="mAdVal">$12,350</div>
+            </div>
+            <div class="m-stat">
+              <div class="m-label">Projected Monthly Net</div>
+              <div class="m-val mono" id="mNetVal" style="color:var(--emerald);">$18,460</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sensitivity Table -->
+        <div class="card card-pad">
+          <div class="section-label">
+            <span>Ad-Spend Sensitivity (CPA Scenarios)</span>
+            <span>Impact on margin &amp; monthly net</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th class="right">CPA</th>
+                <th class="right">ROAS</th>
+                <th class="right">Net / Order</th>
+                <th class="right">Margin</th>
+                <th class="right">Monthly Net</th>
+              </tr>
+            </thead>
+            <tbody id="scenarioBody"></tbody>
+          </table>
+        </div>
+
+        <div class="foot-note">
+          <span>Concept demo for fictional brand <strong>CartMargin</strong> · Built by Michael Yang (Zero dependencies, embeddable on Shopify / Webflow / WordPress).</span>
+          <a href="../../index.html" style="color:var(--emerald);text-decoration:none;font-weight:600;">← All Interactive Demos</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script>
+    const PRESETS = {
+      shopify: { feePct: 2.9, fixedFee: 0.30, label: '2.9% + $0.30' },
+      stripe:  { feePct: 2.9, fixedFee: 0.30, label: '2.9% + $0.30' },
+      amazon:  { feePct: 15.0, fixedFee: 4.50, label: '15.0% + $4.50 FBA' },
+      custom:  { feePct: 3.5, fixedFee: 0.50, label: 'Custom Fees' }
+    };
+
+    let activeChannel = 'shopify';
+    let fixedFee = PRESETS.shopify.fixedFee;
+
+    const el = (id) => document.getElementById(id);
+    const fmtUSD = (n) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtIntUSD = (n) => (n < 0 ? '-' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+
+    function linkPair(rangeId, inputId) {
+      const r = el(rangeId);
+      const i = el(inputId);
+      r.addEventListener('input', () => { i.value = r.value; recalc(); });
+      i.addEventListener('input', () => {
+        const val = parseFloat(i.value);
+        if (!isNaN(val)) {
+          r.value = Math.min(Math.max(val, parseFloat(r.min)), parseFloat(r.max));
+          recalc();
+        }
+      });
+    }
+
+    linkPair('priceRange', 'priceInput');
+    linkPair('cogsRange', 'cogsInput');
+    linkPair('shipRange', 'shipInput');
+    linkPair('adRange', 'adInput');
+    linkPair('feePctRange', 'feePctInput');
+    linkPair('returnRange', 'returnInput');
+    linkPair('ordersRange', 'ordersInput');
+
+    document.querySelectorAll('.channel-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.channel-tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeChannel = btn.dataset.channel;
+        const p = PRESETS[activeChannel];
+        fixedFee = p.fixedFee;
+        el('feePctInput').value = p.feePct;
+        el('feePctRange').value = p.feePct;
+        el('presetFeeLabel').textContent = p.label;
+        el('fixedFeeReadout').textContent = fmtUSD(fixedFee);
+        recalc();
+      });
+    });
+
+    function getInputs() {
+      return {
+        price: Math.max(1, parseFloat(el('priceInput').value) || 0),
+        cogs: Math.max(0, parseFloat(el('cogsInput').value) || 0),
+        ship: Math.max(0, parseFloat(el('shipInput').value) || 0),
+        ad: Math.max(0, parseFloat(el('adInput').value) || 0),
+        feePct: Math.max(0, parseFloat(el('feePctInput').value) || 0),
+        retPct: Math.max(0, parseFloat(el('returnInput').value) || 0),
+        orders: Math.max(1, parseInt(el('ordersInput').value, 10) || 1),
+      };
+    }
+
+    function computeMetrics(d, adOverride = null) {
+      const ad = adOverride !== null ? adOverride : d.ad;
+      const fee = d.price * (d.feePct / 100) + fixedFee;
+      const retAllowance = d.price * (d.retPct / 100);
+      const contribBeforeAd = d.price - d.cogs - d.ship - fee - retAllowance;
+      const netProfit = contribBeforeAd - ad;
+      const marginPct = (netProfit / d.price) * 100;
+      const beRoas = contribBeforeAd > 0 ? d.price / contribBeforeAd : Infinity;
+      const curRoas = ad > 0 ? d.price / ad : Infinity;
+      return { fee, retAllowance, contribBeforeAd, netProfit, marginPct, beRoas, curRoas, ad };
+    }
+
+    function recalc() {
+      const d = getInputs();
+      const m = computeMetrics(d);
+
+      el('netProfitVal').textContent = fmtUSD(m.netProfit);
+      el('marginPctInline').textContent = `${m.marginPct.toFixed(1)}% margin`;
+      el('beRoasVal').textContent = isFinite(m.beRoas) ? `${m.beRoas.toFixed(2)}x` : 'N/A';
+      el('curRoasVal').textContent = isFinite(m.curRoas) ? `${m.curRoas.toFixed(2)}x` : 'Organic';
+      el('maxCpaVal').textContent = fmtUSD(Math.max(0, m.contribBeforeAd));
+      el('headroomVal').textContent = fmtUSD(m.netProfit);
+      el('revEcho').textContent = `${fmtUSD(d.price)} / order`;
+
+      const profitCard = el('profitCard');
+      const badge = el('healthBadge');
+      profitCard.classList.remove('highlight', 'loss');
+      badge.className = 'status-badge';
+      if (m.netProfit < 0) {
+        profitCard.classList.add('loss');
+        badge.classList.add('badge-bad');
+        badge.textContent = 'Losing Money';
+      } else if (m.marginPct < 15) {
+        badge.classList.add('badge-warn');
+        badge.textContent = 'Tight Margin';
+      } else {
+        profitCard.classList.add('highlight');
+        badge.classList.add('badge-good');
+        badge.textContent = 'Healthy';
+      }
+
+      const pct = (v) => Math.max(0, (v / d.price) * 100);
+      el('segCogs').style.width = `${pct(d.cogs)}%`;
+      el('segShip').style.width = `${pct(d.ship)}%`;
+      el('segFee').style.width = `${pct(m.fee)}%`;
+      el('segAd').style.width = `${pct(d.ad)}%`;
+      el('segRet').style.width = `${pct(m.retAllowance)}%`;
+      el('segProfit').style.width = `${pct(Math.max(0, m.netProfit))}%`;
+
+      const rows = [
+        ['COGS', d.cogs, '#334155'],
+        ['Shipping', d.ship, '#64748b'],
+        ['Fees', m.fee, '#94a3b8'],
+        ['Ad Spend', d.ad, '#d97706'],
+        ['Returns', m.retAllowance, '#e11d48'],
+        ['Net Profit', m.netProfit, m.netProfit >= 0 ? '#0f766e' : '#be123c']
+      ];
+      el('legendGrid').innerHTML = rows.map(([label, val, color]) => `
+        <div class="legend-item">
+          <span class="dot-label"><span class="dot" style="background:${color}"></span>${label}</span>
+          <strong class="mono">${fmtUSD(val)}</strong>
+        </div>
+      `).join('');
+
+      el('mRevVal').textContent = fmtIntUSD(d.price * d.orders);
+      el('mAdVal').textContent = fmtIntUSD(d.ad * d.orders);
+      const mNet = m.netProfit * d.orders;
+      el('mNetVal').textContent = fmtIntUSD(mNet);
+      el('mNetVal').style.color = mNet >= 0 ? 'var(--emerald)' : 'var(--coral)';
+
+      const scenarios = [
+        ['Best Case (-25% CPA)', d.ad * 0.75, false],
+        ['Current Target', d.ad, true],
+        ['Rising CPM (+25% CPA)', d.ad * 1.25, false],
+        ['Aggressive Scale (+50% CPA)', d.ad * 1.5, false]
+      ];
+      el('scenarioBody').innerHTML = scenarios.map(([name, cpa, active]) => {
+        const s = computeMetrics(d, cpa);
+        const color = s.netProfit >= 0 ? 'var(--emerald)' : 'var(--coral)';
+        return `
+          <tr class="${active ? 'active-row' : ''}">
+            <td>${name}</td>
+            <td class="right mono">${fmtUSD(cpa)}</td>
+            <td class="right mono">${isFinite(s.curRoas) ? s.curRoas.toFixed(2) + 'x' : '—'}</td>
+            <td class="right mono" style="color:${color};font-weight:600;">${fmtUSD(s.netProfit)}</td>
+            <td class="right mono">${s.marginPct.toFixed(1)}%</td>
+            <td class="right mono" style="color:${color};">${fmtIntUSD(s.netProfit * d.orders)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    el('copyBtn').addEventListener('click', () => {
+      const d = getInputs();
+      const m = computeMetrics(d);
+      const text = [
+        `CartMargin Unit Economics Summary (${activeChannel.toUpperCase()})`,
+        `AOV: ${fmtUSD(d.price)} | COGS: ${fmtUSD(d.cogs)} | Shipping: ${fmtUSD(d.ship)}`,
+        `Fees: ${fmtUSD(m.fee)} | Returns (${d.retPct}%): ${fmtUSD(m.retAllowance)} | CPA: ${fmtUSD(d.ad)}`,
+        `Net Profit/Order: ${fmtUSD(m.netProfit)} (${m.marginPct.toFixed(1)}%)`,
+        `Break-Even ROAS: ${isFinite(m.beRoas) ? m.beRoas.toFixed(2) + 'x' : 'N/A'} | Max CPA: ${fmtUSD(Math.max(0, m.contribBeforeAd))}`,
+        `Projected Monthly Net (${d.orders} orders): ${fmtIntUSD(m.netProfit * d.orders)}`
+      ].join('\n');
+      navigator.clipboard.writeText(text).then(() => showToast('Summary copied to clipboard'));
+    });
+
+    el('csvBtn').addEventListener('click', () => {
+      const d = getInputs();
+      const rows = [
+        ['Scenario', 'Channel', 'AOV', 'COGS', 'Shipping', 'Fees', 'Returns', 'CPA', 'Net_Profit_Order', 'Margin_Pct', 'Monthly_Net'],
+        ...[['Best (-25%)', d.ad * 0.75], ['Current', d.ad], ['Rising (+25%)', d.ad * 1.25], ['Scale (+50%)', d.ad * 1.5]].map(([label, cpa]) => {
+          const s = computeMetrics(d, cpa);
+          return [label, activeChannel, d.price.toFixed(2), d.cogs.toFixed(2), d.ship.toFixed(2), s.fee.toFixed(2), s.retAllowance.toFixed(2), cpa.toFixed(2), s.netProfit.toFixed(2), s.marginPct.toFixed(1), (s.netProfit * d.orders).toFixed(2)];
+        })
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cartmargin-${activeChannel}-report.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV report exported');
+    });
+
+    recalc();
+  </script>
+</body>
+</html>
