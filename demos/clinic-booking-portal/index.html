@@ -1,0 +1,2483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>松隅整合醫學診所｜雙軌門診與自費療程預約系統（概念示範）</title>
+  <meta name="description" content="台中北屯診所網站與雙軌預約系統概念示範：整合一般健保門診梯次掛號與一對一自費特色專診預約、費用試算、診前須知及診所櫃檯排程連動。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FCFBF8;
+      --card: #FFFFFF;
+      --ink: #1C2422;
+      --muted: #5B6763;
+      --subtle: #8A9490;
+      --line: #E2DDD3;
+      --line-strong: #CDC6B8;
+
+      --primary: #1D3C34;
+      --primary-hover: #142B25;
+      --primary-soft: #EBF2EF;
+
+      --accent: #A9623B;
+      --accent-hover: #8E502E;
+      --accent-soft: #F7EDE6;
+
+      --success: #2A6F4E;
+      --success-bg: #E9F5EE;
+      --warn: #A16207;
+      --warn-bg: #FEF7E6;
+      --danger: #B42318;
+      --danger-bg: #FEF0EE;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 10px rgba(28, 36, 34, 0.04);
+      --shadow-md: 0 10px 30px rgba(28, 36, 34, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      letter-spacing: -0.01em;
+    }
+    .num {
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Utility Strip */
+    .utility-bar {
+      background: #172722;
+      color: #D7E0DC;
+      font-size: 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .utility-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 0;
+    }
+    .utility-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: #EBF5F0;
+      font-weight: 500;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
+    }
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #B8C7C1;
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .mode-btn.active {
+      background: #FCFBF8;
+      color: var(--primary);
+    }
+    .back-link {
+      color: #A7B8B1;
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: #FFFFFF; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(252, 251, 248, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      color: #FCFBF8;
+      flex-shrink: 0;
+    }
+    .brand-text strong {
+      display: block;
+      font-family: "Noto Serif TC", serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 6px; }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 64px;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 88% 12%, rgba(169, 98, 59, 0.08), transparent 40%),
+        radial-gradient(circle at 12% 85%, rgba(29, 60, 52, 0.07), transparent 42%),
+        var(--surface);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid rgba(29, 60, 52, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 3.6vw, 2.95rem);
+      line-height: 1.24;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+    .hero-lead {
+      font-size: 1.04rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+    .hero-actions .btn { padding: 12px 22px; font-size: 0.96rem; }
+
+    .hero-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .pillar strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .pillar span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    /* Hero Live Board Card */
+    .live-board {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .live-board-head {
+      background: var(--primary);
+      color: #FCFBF8;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .live-board-head h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .live-board-head span {
+      font-size: 0.78rem;
+      color: #C7D7D1;
+    }
+    .live-board-body { padding: 20px 22px; }
+
+    .queue-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+    .queue-info strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    .queue-info small {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .queue-num {
+      text-align: right;
+    }
+    .queue-num .big {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .queue-num span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .quick-slots-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 16px 0 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .quick-slot-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+    .quick-slot-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .quick-slot-btn .tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .tag-nhi { background: var(--primary-soft); color: var(--primary); }
+    .tag-self { background: var(--accent-soft); color: var(--accent); }
+
+    /* Sections */
+    section.block { padding: 72px 0; }
+    section.block-alt {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+    .sec-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+      color: var(--ink);
+    }
+    .sec-desc {
+      max-width: 480px;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    /* Dual-Track Services */
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .track-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .track-panel.self-pay {
+      border-top: 4px solid var(--accent);
+    }
+    .track-panel.nhi-pay {
+      border-top: 4px solid var(--primary);
+    }
+    .track-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .track-head h3 { font-size: 1.32rem; margin-bottom: 4px; }
+    .track-head p { font-size: 0.86rem; color: var(--muted); }
+    .badge-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .service-item {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .service-item:hover {
+      border-color: var(--line-strong);
+      background: #FFFFFF;
+    }
+    .service-item h4 { font-size: 0.96rem; font-weight: 600; margin-bottom: 2px; }
+    .service-item p { font-size: 0.82rem; color: var(--muted); }
+    .service-price {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .service-price strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+    .track-panel.nhi-pay .service-price strong { color: var(--primary); }
+    .service-price span {
+      font-size: 0.74rem;
+      color: var(--subtle);
+    }
+
+    /* Doctors */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .doc-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .doc-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .doc-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-family: "Noto Serif TC", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      border: 1px solid rgba(29, 60, 52, 0.14);
+      flex-shrink: 0;
+    }
+    .doc-card:nth-child(2) .doc-avatar {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(169, 98, 59, 0.18);
+    }
+    .doc-name { font-size: 1.15rem; font-weight: 700; }
+    .doc-role { font-size: 0.82rem; color: var(--muted); }
+    .doc-creds {
+      list-style: none;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .doc-creds li {
+      padding: 3px 0;
+      padding-left: 14px;
+      position: relative;
+    }
+    .doc-creds li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    .doc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .doc-tags span {
+      font-size: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: var(--ink);
+    }
+
+    /* Weekly Schedule */
+    .schedule-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    table.sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.86rem;
+    }
+    table.sched-table th,
+    table.sched-table td {
+      padding: 14px 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+    table.sched-table th:last-child,
+    table.sched-table td:last-child { border-right: none; }
+    table.sched-table tr:last-child td { border-bottom: none; }
+    table.sched-table thead th {
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    .period-cell {
+      background: var(--surface);
+      font-weight: 700;
+      color: var(--primary);
+      text-align: left !important;
+      padding-left: 18px !important;
+      width: 150px;
+    }
+    .period-cell small {
+      display: block;
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    .slot-chip {
+      display: block;
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      font-size: 0.78rem;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .slot-chip:last-child { margin-bottom: 0; }
+    .slot-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .slot-chip.is-self {
+      border-color: rgba(169, 98, 59, 0.35);
+      background: var(--accent-soft);
+    }
+    .slot-chip.is-self:hover {
+      border-color: var(--accent);
+    }
+    .slot-chip.dimmed { opacity: 0.25; pointer-events: none; }
+    .slot-chip strong { display: block; color: var(--ink); }
+    .slot-chip span { color: var(--muted); font-size: 0.72rem; }
+
+    /* Booking Portal */
+    .booking-shell {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .booking-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .b-tab {
+      border: none;
+      background: transparent;
+      padding: 18px 20px;
+      text-align: left;
+      border-right: 1px solid var(--line);
+      transition: all 0.18s;
+      position: relative;
+    }
+    .b-tab:last-child { border-right: none; }
+    .b-tab strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .b-tab span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .b-tab.active {
+      background: var(--card);
+    }
+    .b-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 3px;
+      background: var(--primary);
+    }
+    .b-tab[data-tab="selfpay"].active::after { background: var(--accent); }
+    .b-tab[data-tab="lookup"].active::after { background: #334155; }
+
+    .booking-body {
+      padding: 30px;
+    }
+    .booking-pane { display: none; }
+    .booking-pane.active { display: block; }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .step-block {
+      margin-bottom: 26px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .step-block:last-of-type { border-bottom: none; margin-bottom: 10px; }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+    .selfpay-theme .step-num { background: var(--accent); }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .choice-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .choice-card:hover { border-color: var(--line-strong); background: #fff; }
+    .choice-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .selfpay-theme .choice-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .choice-card strong { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+    .choice-card small { display: block; font-size: 0.78rem; color: var(--muted); }
+    .choice-card .price-inline {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .date-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .date-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .date-btn span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .date-btn strong { display: block; font-size: 0.92rem; margin-top: 2px; }
+    .date-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .date-btn.selected span { color: #D7E0DC; }
+    .selfpay-theme .date-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .time-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 9px 10px;
+      text-align: center;
+      font-size: 0.84rem;
+      transition: all 0.15s;
+    }
+    .time-btn strong { display: block; font-family: "Plus Jakarta Sans", sans-serif; }
+    .time-btn small { display: block; font-size: 0.72rem; color: var(--success); }
+    .time-btn.full {
+      background: #F1F1EE;
+      color: var(--subtle);
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    .time-btn.full small { color: var(--subtle); }
+    .time-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .selfpay-theme .time-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    /* Form Fields */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      font-size: 0.9rem;
+      transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .chip-select {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip-check {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+    .chip-check.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .selfpay-theme .chip-check.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Summary Sidebar */
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      position: sticky;
+      top: 96px;
+    }
+    .summary-box h4 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .sum-row span:first-child { color: var(--muted); }
+    .sum-row strong { text-align: right; color: var(--ink); }
+    .sum-total {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .selfpay-theme .sum-total { background: var(--accent-soft); }
+    .sum-total strong { font-size: 1.15rem; color: var(--primary); }
+    .selfpay-theme .sum-total strong { color: var(--accent); }
+
+    .prep-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid rgba(161, 98, 7, 0.2);
+      font-size: 0.8rem;
+      color: #713F12;
+    }
+    .prep-box strong { display: block; margin-bottom: 4px; }
+
+    /* Receipt Modal / Banner */
+    .receipt-card {
+      margin-top: 22px;
+      background: var(--success-bg);
+      border: 1px solid rgba(42, 111, 78, 0.28);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: none;
+    }
+    .receipt-card.show { display: block; animation: fadeIn 0.25s ease; }
+    .receipt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(42, 111, 78, 0.2);
+    }
+    .receipt-code {
+      font-family: "Plus Jakarta Sans", monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      background: #fff;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(42, 111, 78, 0.25);
+      color: var(--success);
+    }
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 18px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+    .receipt-prep {
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    /* Lookup Pane */
+    .lookup-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .lookup-bar input {
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: #fff;
+    }
+    .record-list {
+      display: grid;
+      gap: 12px;
+    }
+    .record-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .status-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .st-confirmed { background: var(--success-bg); color: var(--success); }
+    .st-deposit { background: var(--accent-soft); color: var(--accent); }
+    .st-checked { background: var(--primary-soft); color: var(--primary); }
+    .st-cancelled { background: var(--danger-bg); color: var(--danger); }
+
+    /* Admin Reception View */
+    #admin-view { display: none; padding: 36px 0 72px; }
+    #admin-view.active { display: block; }
+    #patient-view.hidden { display: none; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-card small { display: block; color: var(--muted); font-size: 0.8rem; margin-bottom: 4px; }
+    .kpi-card strong { font-size: 1.75rem; color: var(--primary); font-family: "Plus Jakarta Sans", sans-serif; }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.86rem;
+    }
+    .admin-table th, .admin-table td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+    .admin-table th { background: var(--bg); font-weight: 700; color: var(--muted); font-size: 0.8rem; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 80;
+      background: #172722;
+      color: #FCFBF8;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Footer */
+    footer {
+      background: #172722;
+      color: #B8C7C1;
+      padding: 46px 0 32px;
+      font-size: 0.86rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 22px;
+    }
+    .footer-grid h4 { color: #FCFBF8; font-size: 1rem; margin-bottom: 10px; }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #8BA098;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .tracks-grid, .docs-grid, .booking-grid, .footer-grid, .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+      .booking-tabs { grid-template-columns: 1fr; }
+      .b-tab { border-right: none; border-bottom: 1px solid var(--line); }
+      .summary-box { position: static; }
+    }
+    @media (max-width: 640px) {
+      .hero-pillars, .choice-grid, .form-grid, .receipt-grid {
+        grid-template-columns: 1fr;
+      }
+      .date-strip { grid-template-columns: repeat(3, 1fr); }
+      .time-grid { grid-template-columns: repeat(2, 1fr); }
+      .booking-body { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Utility Bar -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-meta">
+        <span>台中市北屯區崇德十路二段 188 號（概念示範）</span>
+        <span class="live-pill"><span class="live-dot"></span>今日早診開診中｜健保一診看診至 <strong class="num" style="margin-left:3px;">16 號</strong></span>
+      </div>
+      <div class="utility-actions">
+        <div class="mode-switch" role="tablist" aria-label="檢視模式切換">
+          <button type="button" class="mode-btn active" data-view="patient">患者預約前台</button>
+          <button type="button" class="mode-btn" data-view="admin">診所櫃檯排程示意</button>
+        </div>
+        <a class="back-link" href="../../">← 作品集</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-wrap">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 4v16M4 12h16" />
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.35" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>松隅整合醫學診所</strong>
+          <span>Songyu Integrative Clinic</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="主導覽">
+        <a href="#services">雙軌診療</a>
+        <a href="#doctors">醫師團隊</a>
+        <a href="#schedule">門診時刻表</a>
+        <a href="#booking">線上預約</a>
+        <a href="#booking" onclick="switchBookingTab('lookup')">預約查詢</a>
+      </nav>
+      <div class="nav-cta-group">
+        <button type="button" class="btn btn-outline btn-sm" onclick="jumpToBooking('selfpay')">自費專診</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="jumpToBooking('nhi')">預約門診</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PATIENT VIEW -->
+  <main id="patient-view">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">台中北屯・健保家庭醫學 × 精準自費門診</span>
+          <h1>讓日常看診與深度調理，<br>各自擁有恰如其分的時間</h1>
+          <p class="hero-lead">
+            松隅整合醫學診所將「健保一般門診」與「一對一自費特色門診」清楚分流。無論是臨時感冒、三高慢病回診，或是科學減重、靜脈營養與睡眠疲勞評估，皆可在線上掌握即時號次與專屬時段。
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" onclick="jumpToBooking('nhi')">立即預約健保門診 →</button>
+            <button type="button" class="btn btn-accent" onclick="jumpToBooking('selfpay')">預約自費專診／諮詢</button>
+          </div>
+          <div class="hero-pillars">
+            <div class="pillar">
+              <strong>雙軌預約分流</strong>
+              <span>健保分梯報到、自費 45 分鐘獨立診間</span>
+            </div>
+            <div class="pillar">
+              <strong>透明試算與須知</strong>
+              <span>自費門診即時預估費用與空腹前測提醒</span>
+            </div>
+            <div class="pillar">
+              <strong>櫃檯排程零時差</strong>
+              <span>送出後同步寫入診所端名單（可切換測試）</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Clinic Status Widget -->
+        <aside class="live-board" aria-label="今日門診即時看診概況">
+          <div class="live-board-head">
+            <div>
+              <h3>今日診間即時進度</h3>
+              <span class="num" id="today-label">週四・早診 09:00–12:00</span>
+            </div>
+            <span style="background:rgba(255,255,255,0.14);padding:4px 10px;border-radius:6px;color:#fff;">即時更新</span>
+          </div>
+          <div class="live-board-body">
+            <div class="queue-row">
+              <div class="queue-info">
+                <strong>一診｜王柏鈞 院長</strong>
+                <small>家庭醫學・三高整合門診（健保）</small>
+              </div>
+              <div class="queue-num">
+                <span class="big num">16 號</span>
+                <span>目前現場候診 3 位</span>
+              </div>
+            </div>
+            <div class="queue-row">
+              <div class="queue-info">
+                <strong>二診｜林昀蓁 副院長</strong>
+                <small>功能醫學・代謝減重專診（自費）</small>
+              </div>
+              <div class="queue-num">
+                <span class="big num" style="color:var(--accent);">預約制</span>
+                <span>一對一獨立診間</span>
+              </div>
+            </div>
+
+            <div class="quick-slots-title">
+              <span>今日可立即預約空檔（點擊帶入）</span>
+              <span style="color:var(--primary);">快速預約 →</span>
+            </div>
+            <button type="button" class="quick-slot-btn" onclick="quickPickSlot('nhi', '王柏鈞 院長', '10:30–11:00')">
+              <div>
+                <strong style="font-size:0.88rem;">今日 10:30–11:00｜王柏鈞 院長</strong>
+                <div style="font-size:0.75rem;color:var(--muted);">健保一般門診・尚餘 4 個報到名額</div>
+              </div>
+              <span class="tag tag-nhi">健保</span>
+            </button>
+            <button type="button" class="quick-slot-btn" onclick="quickPickSlot('selfpay', '林昀蓁 副院長', '15:00–15:45')">
+              <div>
+                <strong style="font-size:0.88rem;">今日 15:00–15:45｜林昀蓁 副院長</strong>
+                <div style="font-size:0.75rem;color:var(--muted);">自費初診 45 分鐘專屬諮詢時段</div>
+              </div>
+              <span class="tag tag-self">自費</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Dual Track Services -->
+    <section id="services" class="block">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Dual-Track Medical Care</div>
+            <h2>健保門診與自費專診：清楚分流、安心就醫</h2>
+          </div>
+          <p class="sec-desc">點擊任一診療項目，系統將自動為您帶入對應的預約流程與所需檢前準備提醒。</p>
+        </div>
+
+        <div class="tracks-grid">
+          <!-- NHI Track -->
+          <div class="track-panel nhi-pay">
+            <div class="track-head">
+              <div>
+                <h3>一般／健保門診</h3>
+                <p>採時段梯次預約制，縮短現場候診等待時間</p>
+              </div>
+              <span class="badge-pill tag-nhi">健保特約</span>
+            </div>
+
+            <div class="service-item">
+              <div>
+                <h4>家醫整合內科門診</h4>
+                <p>感冒發燒、腸胃不適、頭痛暈眩及常見急性症狀診治</p>
+              </div>
+              <div class="service-price">
+                <strong class="num">掛號費 $200</strong>
+                <span>含健保部分負擔規定</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <div>
+                <h4>三高與慢性病連續處方</h4>
+                <p>高血壓、糖尿病、高血脂定期追蹤、用藥調整與抽血</p>
+              </div>
+              <div class="service-price">
+                <strong class="num">掛號費 $200</strong>
+                <span>可開立慢性病連續處方箋</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <div>
+                <h4>過敏氣喘與呼吸道照護</h4>
+                <p>過敏性鼻炎、氣喘控制、慢性咳嗽評估與衛教</p>
+              </div>
+              <div class="service-price">
+                <strong class="num">掛號費 $200</strong>
+                <span>依健保給付規範辦理</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <div>
+                <h4>成人與小兒疫苗接種</h4>
+                <p>公費流感／新冠疫苗及帶狀疱疹、肺炎鏈球菌諮詢</p>
+              </div>
+              <div class="service-price">
+                <strong class="num">依疫苗別計</strong>
+                <span>公費免診費或僅收掛號費</span>
+              </div>
+            </div>
+
+            <div style="margin-top:auto;padding-top:14px;">
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="jumpToBooking('nhi')">預約健保門診時段</button>
+            </div>
+          </div>
+
+          <!-- Self-pay Track -->
+          <div class="track-panel self-pay">
+            <div class="track-head">
+              <div>
+                <h3>自費特色門診／深度諮詢</h3>
+                <p>一對一獨立診間 45 分鐘，含客製化檢測與報告解說</p>
+              </div>
+              <span class="badge-pill tag-self">全預約制</span>
+            </div>
+
+            <div class="service-item">
+              <div>
+                <h4>科學體態與代謝減重門診</h4>
+                <p>胰島素阻抗評估、體組成分析、醫師評估處方與飲食策略</p>
+              </div>
+              <div class="service-price">
+                <strong class="num">NT$ 2,200</strong>
+                <span>初診 45 分鐘</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <div>
+                <h4>功能醫學：疲勞與睡眠評估</h4>
+                <p>自律神經檢測、壓力荷爾蒙與慢性發炎根因深度分析</p>
+              </div>
+              <div class="service-price">
+                <strong class="num">NT$ 3,600</strong>
+                <span>含HRV檢測與報告解讀</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <div>
+                <h4>客製靜脈營養與修復點滴</h4>
+                <p>高單位維生素C、B群、穀胱甘肽等（須經醫師評估後施作）</p>
+              </div>
+              <div class="service-price">
+                <strong class="num">NT$ 2,800 起</strong>
+                <span>單次療程約 50 分鐘</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <div>
+                <h4>精準心血管與荷爾蒙健檢諮詢</h4>
+                <p>高階血脂亞型、甲狀腺及個人化預防醫學健檢規劃</p>
+              </div>
+              <div class="service-price">
+                <strong class="num">NT$ 4,500</strong>
+                <span>含 1 對 1 完整健檢解說</span>
+              </div>
+            </div>
+
+            <div style="margin-top:auto;padding-top:14px;">
+              <button type="button" class="btn btn-accent" style="width:100%;" onclick="jumpToBooking('selfpay')">預約自費專診並試算費用</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Doctors -->
+    <section id="doctors" class="block block-alt">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Medical Team</div>
+            <h2>專科醫師陣容（虛構示範團隊）</h2>
+          </div>
+          <p class="sec-desc">每位醫師皆同時具備台灣專科醫師訓練與社區整合照護經驗，門診與自費諮詢皆由主治醫師親自評估。</p>
+        </div>
+
+        <div class="docs-grid">
+          <article class="doc-card">
+            <div>
+              <div class="doc-top">
+                <div class="doc-avatar">王</div>
+                <div>
+                  <h3 class="doc-name">王柏鈞 院長</h3>
+                  <div class="doc-role">家庭醫學專科｜前醫學中心主治醫師</div>
+                </div>
+              </div>
+              <ul class="doc-creds">
+                <li>台灣家庭醫學醫學會專科醫師</li>
+                <li>中華民國肥胖研究學會認證醫師</li>
+                <li>糖尿病共同照護網認證醫師</li>
+              </ul>
+              <div class="doc-tags">
+                <span>三高慢性病</span>
+                <span>科學減重代謝</span>
+                <span>高階預防健檢</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="selectDoctorAndBook('王柏鈞 院長')">預約王柏鈞院長門診</button>
+          </article>
+
+          <article class="doc-card">
+            <div>
+              <div class="doc-top">
+                <div class="doc-avatar">林</div>
+                <div>
+                  <h3 class="doc-name">林昀蓁 副院長</h3>
+                  <div class="doc-role">內科專科｜功能醫學與抗衰調理</div>
+                </div>
+              </div>
+              <ul class="doc-creds">
+                <li>台灣內科醫學會專科醫師</li>
+                <li>功能醫學臨床進階認證醫師</li>
+                <li>整合睡眠與壓力醫學研究員</li>
+              </ul>
+              <div class="doc-tags">
+                <span>自律神經與睡眠</span>
+                <span>靜脈營養點滴</span>
+                <span>女性荷爾蒙調理</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="selectDoctorAndBook('林昀蓁 副院長')">預約林昀蓁副院長門診</button>
+          </article>
+
+          <article class="doc-card">
+            <div>
+              <div class="doc-top">
+                <div class="doc-avatar">陳</div>
+                <div>
+                  <h3 class="doc-name">陳奕安 主治醫師</h3>
+                  <div class="doc-role">家醫暨小兒科｜親子呼吸道照護</div>
+                </div>
+              </div>
+              <ul class="doc-creds">
+                <li>台灣家庭醫學專科醫師</li>
+                <li>兒童過敏氣喘及預防接種培訓</li>
+                <li>社區急性感染症與居家照護</li>
+              </ul>
+              <div class="doc-tags">
+                <span>親子一般門診</span>
+                <span>過敏鼻炎氣喘</span>
+                <span>成人／小兒疫苗</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="selectDoctorAndBook('陳奕安 主治醫師')">預約陳奕安醫師門診</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Weekly Schedule -->
+    <section id="schedule" class="block">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Weekly Timetable</div>
+            <h2>門診時刻表（可篩選並點擊時段直接預約）</h2>
+          </div>
+          <p class="sec-desc">綠色標籤為健保一般門診；暖棕標籤為一對一自費特色門診。點擊任一時段卡片即可帶入預約表單。</p>
+        </div>
+
+        <div class="schedule-controls">
+          <div class="filter-pills" id="doc-filter-pills">
+            <button type="button" class="pill-btn active" data-doc="all">全部醫師</button>
+            <button type="button" class="pill-btn" data-doc="王柏鈞 院長">王柏鈞 院長</button>
+            <button type="button" class="pill-btn" data-doc="林昀蓁 副院長">林昀蓁 副院長</button>
+            <button type="button" class="pill-btn" data-doc="陳奕安 主治醫師">陳奕安 主治醫師</button>
+          </div>
+          <div class="filter-pills" id="type-filter-pills">
+            <button type="button" class="pill-btn active" data-type="all">健保＋自費全顯示</button>
+            <button type="button" class="pill-btn" data-type="nhi">只看健保門診</button>
+            <button type="button" class="pill-btn" data-type="selfpay">只看自費專診</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="sched-table" id="sched-table">
+            <thead>
+              <tr>
+                <th>診別 / 時段</th>
+                <th>週一</th>
+                <th>週二</th>
+                <th>週三</th>
+                <th>週四</th>
+                <th>週五</th>
+                <th>週六</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="period-cell">早診<small class="num">09:00–12:00</small></td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="王柏鈞 院長" data-type="nhi" onclick="quickPickSlot('nhi','王柏鈞 院長','09:30–10:00')"><strong>王柏鈞</strong><span>健保家醫</span></button>
+                  <button type="button" class="slot-chip is-self" data-doc="林昀蓁 副院長" data-type="selfpay" onclick="quickPickSlot('selfpay','林昀蓁 副院長','10:00–10:45')"><strong>林昀蓁</strong><span>自費專診</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="陳奕安 主治醫師" data-type="nhi" onclick="quickPickSlot('nhi','陳奕安 主治醫師','09:30–10:00')"><strong>陳奕安</strong><span>健保親子</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="王柏鈞 院長" data-type="nhi" onclick="quickPickSlot('nhi','王柏鈞 院長','09:30–10:00')"><strong>王柏鈞</strong><span>健保三高</span></button>
+                  <button type="button" class="slot-chip is-self" data-doc="林昀蓁 副院長" data-type="selfpay" onclick="quickPickSlot('selfpay','林昀蓁 副院長','10:00–10:45')"><strong>林昀蓁</strong><span>自費專診</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="王柏鈞 院長" data-type="nhi" onclick="quickPickSlot('nhi','王柏鈞 院長','10:30–11:00')"><strong>王柏鈞</strong><span>健保家醫</span></button>
+                  <button type="button" class="slot-chip is-self" data-doc="林昀蓁 副院長" data-type="selfpay" onclick="quickPickSlot('selfpay','林昀蓁 副院長','10:00–10:45')"><strong>林昀蓁</strong><span>自費專診</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="陳奕安 主治醫師" data-type="nhi" onclick="quickPickSlot('nhi','陳奕安 主治醫師','09:30–10:00')"><strong>陳奕安</strong><span>健保家醫</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="王柏鈞 院長" data-type="nhi" onclick="quickPickSlot('nhi','王柏鈞 院長','09:30–10:00')"><strong>王柏鈞</strong><span>健保門診</span></button>
+                  <button type="button" class="slot-chip" data-doc="陳奕安 主治醫師" data-type="nhi" onclick="quickPickSlot('nhi','陳奕安 主治醫師','10:00–10:30')"><strong>陳奕安</strong><span>親子疫苗</span></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="period-cell">午診<small class="num">14:30–17:30</small></td>
+                <td>
+                  <button type="button" class="slot-chip is-self" data-doc="王柏鈞 院長" data-type="selfpay" onclick="quickPickSlot('selfpay','王柏鈞 院長','15:00–15:45')"><strong>王柏鈞</strong><span>代謝減重</span></button>
+                  <button type="button" class="slot-chip" data-doc="陳奕安 主治醫師" data-type="nhi" onclick="quickPickSlot('nhi','陳奕安 主治醫師','15:00–15:30')"><strong>陳奕安</strong><span>健保過敏</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip is-self" data-doc="林昀蓁 副院長" data-type="selfpay" onclick="quickPickSlot('selfpay','林昀蓁 副院長','15:00–15:45')"><strong>林昀蓁</strong><span>營養點滴</span></button>
+                </td>
+                <td style="color:var(--subtle);font-size:0.78rem;">休診消毒</td>
+                <td>
+                  <button type="button" class="slot-chip is-self" data-doc="林昀蓁 副院長" data-type="selfpay" onclick="quickPickSlot('selfpay','林昀蓁 副院長','15:00–15:45')"><strong>林昀蓁</strong><span>功能醫學</span></button>
+                  <button type="button" class="slot-chip" data-doc="陳奕安 主治醫師" data-type="nhi" onclick="quickPickSlot('nhi','陳奕安 主治醫師','15:00–15:30')"><strong>陳奕安</strong><span>健保門診</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip is-self" data-doc="王柏鈞 院長" data-type="selfpay" onclick="quickPickSlot('selfpay','王柏鈞 院長','15:00–15:45')"><strong>王柏鈞</strong><span>健檢諮詢</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip is-self" data-doc="林昀蓁 副院長" data-type="selfpay" onclick="quickPickSlot('selfpay','林昀蓁 副院長','14:30–15:15')"><strong>林昀蓁</strong><span>自費專診</span></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="period-cell">晚診<small class="num">18:30–21:00</small></td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="陳奕安 主治醫師" data-type="nhi" onclick="quickPickSlot('nhi','陳奕安 主治醫師','19:00–19:30')"><strong>陳奕安</strong><span>健保門診</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="王柏鈞 院長" data-type="nhi" onclick="quickPickSlot('nhi','王柏鈞 院長','19:00–19:30')"><strong>王柏鈞</strong><span>健保門診</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="陳奕安 主治醫師" data-type="nhi" onclick="quickPickSlot('nhi','陳奕安 主治醫師','19:00–19:30')"><strong>陳奕安</strong><span>健保門診</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="王柏鈞 院長" data-type="nhi" onclick="quickPickSlot('nhi','王柏鈞 院長','19:00–19:30')"><strong>王柏鈞</strong><span>健保三高</span></button>
+                </td>
+                <td>
+                  <button type="button" class="slot-chip" data-doc="林昀蓁 副院長" data-type="selfpay" onclick="quickPickSlot('selfpay','林昀蓁 副院長','19:00–19:45')"><strong>林昀蓁</strong><span>夜診自費</span></button>
+                </td>
+                <td style="color:var(--subtle);font-size:0.78rem;">週六晚間休診</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Interactive Dual-Track Booking Engine -->
+    <section id="booking" class="block block-alt">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Interactive Booking System</div>
+            <h2>雙軌線上預約系統（健保門診 × 自費專診）</h2>
+          </div>
+          <p class="sec-desc">可實際操作送出預約，並立即至「預約查詢」或右上角「診所櫃檯排程示意」查看同步結果。</p>
+        </div>
+
+        <div class="booking-shell">
+          <div class="booking-tabs" role="tablist">
+            <button type="button" class="b-tab active" data-tab="nhi" onclick="switchBookingTab('nhi')">
+              <strong>01｜預約健保門診</strong>
+              <span>依科別與 30 分鐘報到梯次掛號，減少現場久候</span>
+            </button>
+            <button type="button" class="b-tab" data-tab="selfpay" onclick="switchBookingTab('selfpay')">
+              <strong>02｜預約自費專診／諮詢</strong>
+              <span>療程選擇、即時費用試算、獨立時段與診前須知</span>
+            </button>
+            <button type="button" class="b-tab" data-tab="lookup" onclick="switchBookingTab('lookup')">
+              <strong>03｜我的預約查詢／改期</strong>
+              <span>輸入手機號碼查詢預約憑證、改期或線上取消</span>
+            </button>
+          </div>
+
+          <div class="booking-body">
+            <!-- PANE 1: NHI -->
+            <div class="booking-pane active" id="pane-nhi">
+              <form id="form-nhi" class="booking-grid">
+                <div>
+                  <div class="step-block">
+                    <div class="step-title"><span class="step-num">1</span>選擇門診類別與指定醫師</div>
+                    <div class="choice-grid" id="nhi-dept-choices" style="margin-bottom:14px;">
+                      <button type="button" class="choice-card selected" data-val="家醫整合內科（一般感冒／腸胃）">
+                        <strong>家醫整合內科</strong>
+                        <small>一般不適、感冒發燒、腸胃評估</small>
+                      </button>
+                      <button type="button" class="choice-card" data-val="三高與慢性病追蹤門診">
+                        <strong>三高慢病追蹤</strong>
+                        <small>高血壓、糖尿病、抽血報告與處方</small>
+                      </button>
+                      <button type="button" class="choice-card" data-val="過敏鼻炎與呼吸道門診">
+                        <strong>過敏與呼吸道</strong>
+                        <small>鼻過敏、氣喘、慢性咳嗽調理</small>
+                      </button>
+                      <button type="button" class="choice-card" data-val="成人／小兒預防接種門診">
+                        <strong>預防接種門診</strong>
+                        <small>流感、肺炎鏈球菌、帶狀疱疹疫苗</small>
+                      </button>
+                    </div>
+                    <div class="form-grid">
+                      <div class="field">
+                        <label for="nhi-doctor">指定看診醫師</label>
+                        <select id="nhi-doctor">
+                          <option value="王柏鈞 院長">王柏鈞 院長（家醫／三高整合）</option>
+                          <option value="陳奕安 主治醫師">陳奕安 主治醫師（親子／過敏／疫苗）</option>
+                          <option value="林昀蓁 副院長">林昀蓁 副院長（內科／一般調理）</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="nhi-visit-type">初診／複診身分</label>
+                        <select id="nhi-visit-type">
+                          <option value="初診（第一次至本院就診）">初診（第一次至本院就診）</option>
+                          <option value="複診（曾於本院建立病歷）">複診（曾於本院建立病歷）</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="step-block">
+                    <div class="step-title"><span class="step-num">2</span>選擇看診日期與報到梯次</div>
+                    <div class="date-strip" id="nhi-dates"></div>
+                    <div class="time-grid" id="nhi-times">
+                      <button type="button" class="time-btn selected" data-time="09:30–10:00"><strong>09:30–10:00</strong><small>餘 3 名</small></button>
+                      <button type="button" class="time-btn" data-time="10:00–10:30"><strong>10:00–10:30</strong><small>餘 5 名</small></button>
+                      <button type="button" class="time-btn" data-time="10:30–11:00"><strong>10:30–11:00</strong><small>餘 4 名</small></button>
+                      <button type="button" class="time-btn full" disabled data-time="15:00–15:30"><strong>15:00–15:30</strong><small>已額滿</small></button>
+                      <button type="button" class="time-btn" data-time="15:30–16:00"><strong>15:30–16:00</strong><small>餘 2 名</small></button>
+                      <button type="button" class="time-btn" data-time="19:00–19:30"><strong>19:00–19:30</strong><small>餘 6 名</small></button>
+                    </div>
+                  </div>
+
+                  <div class="step-block">
+                    <div class="step-title"><span class="step-num">3</span>填寫患者基本資料與症狀簡述</div>
+                    <div class="form-grid">
+                      <div class="field">
+                        <label for="nhi-name">患者姓名 *</label>
+                        <input id="nhi-name" type="text" required placeholder="例如：陳品諺" />
+                      </div>
+                      <div class="field">
+                        <label for="nhi-phone">聯絡手機（用於查詢與提醒）*</label>
+                        <input id="nhi-phone" type="tel" required placeholder="例如：0912345678" />
+                      </div>
+                      <div class="field">
+                        <label for="nhi-id4">出生年份／身分證末四碼 *</label>
+                        <input id="nhi-id4" type="text" required placeholder="例如：1989 / 4821" />
+                      </div>
+                      <div class="field">
+                        <label for="nhi-notify">診前通知方式</label>
+                        <select id="nhi-notify">
+                          <option value="LINE 官方帳號＋簡訊提醒">LINE 官方帳號＋簡訊提醒</option>
+                          <option value="僅手機簡訊通知">僅手機簡訊通知</option>
+                        </select>
+                      </div>
+                      <div class="field full">
+                        <label>本次主要不適（可複選，供醫師先閱覽）</label>
+                        <div class="chip-select" id="nhi-symptoms">
+                          <button type="button" class="chip-check" data-sym="發燒／喉嚨痛">發燒／喉嚨痛</button>
+                          <button type="button" class="chip-check" data-sym="咳嗽流鼻水">咳嗽流鼻水</button>
+                          <button type="button" class="chip-check" data-sym="慢病回診領藥">慢病回診領藥</button>
+                          <button type="button" class="chip-check" data-sym="腸胃不適">腸胃不適</button>
+                          <button type="button" class="chip-check" data-sym="過敏皮疹">過敏皮疹</button>
+                          <button type="button" class="chip-check" data-sym="施打疫苗">施打疫苗</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;">確認送出健保門診預約</button>
+                </div>
+
+                <!-- Summary Sidebar NHI -->
+                <aside class="summary-box">
+                  <h4>健保門診預約摘要</h4>
+                  <div class="sum-row"><span>門診類別</span><strong id="sum-nhi-dept">家醫整合內科（一般感冒／腸胃）</strong></div>
+                  <div class="sum-row"><span>指定醫師</span><strong id="sum-nhi-doc">王柏鈞 院長</strong></div>
+                  <div class="sum-row"><span>預約日期</span><strong id="sum-nhi-date" class="num">-</strong></div>
+                  <div class="sum-row"><span>報到梯次</span><strong id="sum-nhi-time" class="num">09:30–10:00</strong></div>
+                  <div class="sum-row"><span>就診身分</span><strong id="sum-nhi-visit">初診</strong></div>
+                  <div class="sum-total">
+                    <span style="font-size:0.86rem;font-weight:600;">現場報到費用</span>
+                    <strong class="num">掛號費 NT$ 200 起</strong>
+                  </div>
+                  <div class="prep-box">
+                    <strong>報到小提醒</strong>
+                    請攜帶「健保卡」於預約梯次前 10 分鐘至櫃檯插卡報到；初診患者建議提前 15 分鐘填寫基礎健康史。
+                  </div>
+                </aside>
+              </form>
+
+              <div class="receipt-card" id="receipt-nhi"></div>
+            </div>
+
+            <!-- PANE 2: SELF-PAY -->
+            <div class="booking-pane selfpay-theme" id="pane-selfpay">
+              <form id="form-selfpay" class="booking-grid">
+                <div>
+                  <div class="step-block">
+                    <div class="step-title"><span class="step-num">1</span>選擇自費專診項目與加值檢測（即時試算）</div>
+                    <div class="choice-grid" id="sp-program-choices" style="margin-bottom:14px;">
+                      <button type="button" class="choice-card selected" data-name="科學體態與代謝減重門診" data-price="2200" data-mins="45" data-fasting="true">
+                        <strong>科學體態與代謝減重門診</strong>
+                        <small>胰島素阻抗評估、醫師一對一減重處方規劃</small>
+                        <div class="price-inline num">NT$ 2,200｜45 分鐘</div>
+                      </button>
+                      <button type="button" class="choice-card" data-name="功能醫學：疲勞與睡眠評估" data-price="3600" data-mins="45" data-fasting="false">
+                        <strong>功能醫學：疲勞與睡眠評估</strong>
+                        <small>含自律神經 HRV 檢測與壓力荷爾蒙分析</small>
+                        <div class="price-inline num">NT$ 3,600｜45 分鐘</div>
+                      </button>
+                      <button type="button" class="choice-card" data-name="客製靜脈營養與修復點滴" data-price="2800" data-mins="50" data-fasting="false">
+                        <strong>客製靜脈營養與修復點滴</strong>
+                        <small>含醫師門診評估，依體況調配維生素點滴</small>
+                        <div class="price-inline num">NT$ 2,800｜50 分鐘</div>
+                      </button>
+                      <button type="button" class="choice-card" data-name="精準心血管與荷爾蒙健檢諮詢" data-price="4500" data-mins="60" data-fasting="true">
+                        <strong>精準心血管與荷爾蒙健檢諮詢</strong>
+                        <small>進階血液指標規劃＋完整報告深度解說</small>
+                        <div class="price-inline num">NT$ 4,500｜60 分鐘</div>
+                      </button>
+                    </div>
+
+                    <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:8px;">可加選項目（於診間評估後確認施作）</label>
+                    <div class="chip-select" id="sp-addons">
+                      <button type="button" class="chip-check" data-addon="InBody 身體組成精密分析" data-price="400">+ InBody 身體組成分析（+$400）</button>
+                      <button type="button" class="chip-check" data-addon="224 項慢性食物過敏原檢測諮詢" data-price="1200">+ 慢性過敏原檢測諮詢（+$1,200）</button>
+                      <button type="button" class="chip-check" data-addon="維生素 D3 與微量元素血液檢驗" data-price="900">+ 維生素 D3 血液檢驗（+$900）</button>
+                    </div>
+                  </div>
+
+                  <div class="step-block">
+                    <div class="step-title"><span class="step-num">2</span>選擇一對一專屬諮詢醫師與時段</div>
+                    <div class="form-grid" style="margin-bottom:14px;">
+                      <div class="field">
+                        <label for="sp-doctor">專診負責醫師</label>
+                        <select id="sp-doctor">
+                          <option value="林昀蓁 副院長">林昀蓁 副院長（功能醫學／營養點滴／睡眠）</option>
+                          <option value="王柏鈞 院長">王柏鈞 院長（代謝減重／高階健檢）</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="sp-room">診間隱私偏好</label>
+                        <select id="sp-room">
+                          <option value="獨立 VIP 諮詢診間（標準）">獨立 VIP 諮詢診間（標準）</option>
+                          <option value="希望由專人協助獨立側門動線">希望由專人協助獨立側門動線</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="date-strip" id="sp-dates"></div>
+                    <div class="time-grid" id="sp-times">
+                      <button type="button" class="time-btn selected" data-time="10:00–10:45"><strong>10:00–10:45</strong><small>可預約 1 席</small></button>
+                      <button type="button" class="time-btn" data-time="14:30–15:15"><strong>14:30–15:15</strong><small>可預約 1 席</small></button>
+                      <button type="button" class="time-btn" data-time="15:00–15:45"><strong>15:00–15:45</strong><small>可預約 1 席</small></button>
+                      <button type="button" class="time-btn full" disabled data-time="16:00–16:45"><strong>16:00–16:45</strong><small>已保留</small></button>
+                      <button type="button" class="time-btn" data-time="19:00–19:45"><strong>19:00–19:45</strong><small>夜診 1 席</small></button>
+                      <button type="button" class="time-btn" data-time="20:00–20:45"><strong>20:00–20:45</strong><small>夜診 1 席</small></button>
+                    </div>
+                  </div>
+
+                  <div class="step-block">
+                    <div class="step-title"><span class="step-num">3</span>預約資料、保留方式與診前簡表</div>
+                    <div class="form-grid">
+                      <div class="field">
+                        <label for="sp-name">貴賓姓名 *</label>
+                        <input id="sp-name" type="text" required placeholder="例如：林書涵" />
+                      </div>
+                      <div class="field">
+                        <label for="sp-phone">聯絡手機 *</label>
+                        <input id="sp-phone" type="tel" required placeholder="例如：0912345678" />
+                      </div>
+                      <div class="field">
+                        <label for="sp-payment">預約保留方式</label>
+                        <select id="sp-payment">
+                          <option value="現場報到付款（保留時段，診前一日電話確認）">現場報到付款（保留時段，診前一日確認）</option>
+                          <option value="預付訂金 NT$500 保留專屬診間（可全額折抵診費）">預付訂金 NT$500 保留專屬診間（可全額折抵）</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="sp-report">是否備有近 3 個月健檢報告</label>
+                        <select id="sp-report">
+                          <option value="有，當日將攜帶紙本或電子檔">有，當日將攜帶紙本或電子檔</option>
+                          <option value="無，希望於診所重新評估檢查">無，希望於診所重新評估檢查</option>
+                        </select>
+                      </div>
+                      <div class="field full">
+                        <label for="sp-note">期望改善目標或備註（選填）</label>
+                        <textarea id="sp-note" rows="2" placeholder="例如：近半年容易疲勞、入睡困難，想了解功能醫學檢測與營養補充建議"></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-accent" style="width:100%;padding:13px;">送出自費專診預約並生成診前須知</button>
+                </div>
+
+                <!-- Summary Sidebar Self-pay -->
+                <aside class="summary-box">
+                  <h4>自費專診試算與預覽</h4>
+                  <div class="sum-row"><span>主選療程</span><strong id="sum-sp-program">科學體態與代謝減重門診</strong></div>
+                  <div class="sum-row"><span>加選評估</span><strong id="sum-sp-addons">未加選</strong></div>
+                  <div class="sum-row"><span>專屬醫師</span><strong id="sum-sp-doc">林昀蓁 副院長</strong></div>
+                  <div class="sum-row"><span>諮詢日期</span><strong id="sum-sp-date" class="num">-</strong></div>
+                  <div class="sum-row"><span>專屬時段</span><strong id="sum-sp-time" class="num">10:00–10:45</strong></div>
+                  <div class="sum-row"><span>預估時長</span><strong id="sum-sp-mins" class="num">45 分鐘</strong></div>
+                  <div class="sum-total">
+                    <span style="font-size:0.86rem;font-weight:600;">參考費用合計</span>
+                    <strong id="sum-sp-total" class="num">NT$ 2,200</strong>
+                  </div>
+                  <div class="prep-box" id="sp-prep-preview">
+                    <strong>動態診前準備提醒</strong>
+                    此項目含代謝抽血與體組成量測評估：建議預約時段前<strong>空腹 6–8 小時</strong>（可適量飲用白開水），並著輕便衣物。
+                  </div>
+                </aside>
+              </form>
+
+              <div class="receipt-card" id="receipt-selfpay"></div>
+            </div>
+
+            <!-- PANE 3: LOOKUP -->
+            <div class="booking-pane" id="pane-lookup">
+              <div class="lookup-bar">
+                <input id="lookup-phone" type="tel" placeholder="輸入預約手機號碼查詢（示範測試請輸入 0912345678）" value="0912345678" />
+                <button type="button" class="btn btn-primary" onclick="renderLookupList()">查詢預約紀錄</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('lookup-phone').value='';renderLookupList()">顯示全部示範紀錄</button>
+              </div>
+              <div class="record-list" id="lookup-results"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CLINIC RECEPTION ADMIN VIEW (LIVE SYNCED) -->
+  <section id="admin-view">
+    <div class="container">
+      <div class="sec-head" style="margin-bottom:24px;">
+        <div>
+          <div class="sec-kicker">Clinic Front-Desk Console（後台流程示意）</div>
+          <h2>松隅診所櫃檯排程與預約管理面板</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('patient')">← 返回患者預約前台</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <small>有效預約總筆數</small>
+          <strong id="kpi-total">0</strong>
+        </div>
+        <div class="kpi-card">
+          <small>健保門診預約</small>
+          <strong id="kpi-nhi" style="color:var(--primary);">0</strong>
+        </div>
+        <div class="kpi-card">
+          <small>自費專診預約</small>
+          <strong id="kpi-self" style="color:var(--accent);">0</strong>
+        </div>
+        <div class="kpi-card">
+          <small>自費預估營收合計</small>
+          <strong id="kpi-rev" style="color:var(--accent);">NT$ 0</strong>
+        </div>
+      </div>
+
+      <div class="schedule-controls">
+        <div class="filter-pills" id="admin-filter-pills">
+          <button type="button" class="pill-btn active" data-af="all">全部預約名單</button>
+          <button type="button" class="pill-btn" data-af="nhi">僅看健保門診</button>
+          <button type="button" class="pill-btn" data-af="selfpay">僅看自費專診</button>
+        </div>
+        <span style="font-size:0.82rem;color:var(--muted);">提示：您在前台送出的每一筆預約都會即時出現在下方列表</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>預約編號</th>
+              <th>雙軌類型</th>
+              <th>患者 / 貴賓</th>
+              <th>看診醫師與項目</th>
+              <th>預約時段</th>
+              <th>費用 / 保留狀態</th>
+              <th>目前進度</th>
+              <th>櫃檯操作</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>松隅整合醫學診所｜台中北屯</h4>
+          <p>結合家庭醫學與精準預防自費照護。為提供清晰的就醫體驗，全院採健保／自費雙軌分流預約制。</p>
+          <p style="margin-top:10px;">地址：台中市北屯區崇德十路二段 188 號（示範地址）<br>諮詢專線：(04) 2249-0000（示範用）</p>
+        </div>
+        <div>
+          <h4>門診時間</h4>
+          <p>早診：週一至週六 09:00 – 12:00<br>午診：週一、二、四至六 14:30 – 17:30<br>晚診：週一至週五 18:30 – 21:00<br>週日及國定假日休診</p>
+        </div>
+        <div>
+          <h4>系統功能展示說明</h4>
+          <p>本頁面為網頁介面流程設計與系統開發示範作品：包含雙軌預約邏輯、自費試算與動態須知、以及與櫃檯後台名單的即時狀態同步。</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 松隅整合醫學診所（本頁面所有品牌名稱、醫師與數據均為虛構概念示範）</span>
+        <span>Designed &amp; Engineered Prototype</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'songyu_clinic_bookings_v1';
+
+      // Build dynamic upcoming 5 open clinic dates (skip Sundays)
+      function getUpcomingDates() {
+        const weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+        const list = [];
+        const d = new Date();
+        while (list.length < 5) {
+          if (d.getDay() !== 0) {
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            list.push({
+              label: `${m}/${day}`,
+              weekday: list.length === 0 ? '今日' : weekdays[d.getDay()],
+              full: `${d.getFullYear()}-${m}-${day} (${weekdays[d.getDay()]})`
+            });
+          }
+          d.setDate(d.getDate() + 1);
+        }
+        return list;
+      }
+
+      const upcomingDates = getUpcomingDates();
+      document.getElementById('today-label').textContent = `${upcomingDates[0].weekday} ${upcomingDates[0].label}・早診 09:00–12:00`;
+
+      // Seed demo records
+      const defaultBookings = [
+        {
+          id: 'SY-NHI-8041',
+          track: 'nhi',
+          name: '張家豪',
+          phone: '0912345678',
+          doctor: '王柏鈞 院長',
+          item: '三高與慢性病追蹤門診',
+          date: upcomingDates[0].full,
+          time: '10:00–10:30',
+          feeText: '掛號費 NT$ 200',
+          amount: 200,
+          paymentNote: '現場健保卡報到',
+          status: '已確認預約',
+          prep: '請攜帶健保卡及最近一次用藥明細。'
+        },
+        {
+          id: 'SY-VIP-3192',
+          track: 'selfpay',
+          name: '林書涵',
+          phone: '0912345678',
+          doctor: '林昀蓁 副院長',
+          item: '功能醫學：疲勞與睡眠評估',
+          date: upcomingDates[1].full,
+          time: '15:00–15:45',
+          feeText: 'NT$ 3,600（預付訂金 NT$500）',
+          amount: 3600,
+          paymentNote: '已預付訂金 NT$500',
+          status: '已付訂金保留',
+          prep: '本項目無需嚴格空腹，請攜帶近三個月健康檢查報告（若有）。'
+        }
+      ];
+
+      function loadBookings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        return defaultBookings.slice();
+      }
+
+      function saveBookings(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      let bookings = loadBookings();
+      let adminFilter = 'all';
+
+      // Toast helper
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      // Render Date Strips
+      const selectedDate = {
+        nhi: upcomingDates[0].full,
+        selfpay: upcomingDates[0].full
+      };
+
+      function renderDateStrip(containerId, trackKey, sumId) {
+        const wrap = document.getElementById(containerId);
+        wrap.innerHTML = '';
+        upcomingDates.forEach((d, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'date-btn' + (idx === 0 ? ' selected' : '');
+          btn.innerHTML = `<span>${d.weekday}</span><strong class="num">${d.label}</strong>`;
+          btn.addEventListener('click', () => {
+            wrap.querySelectorAll('.date-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedDate[trackKey] = d.full;
+            document.getElementById(sumId).textContent = d.full;
+          });
+          wrap.appendChild(btn);
+        });
+        document.getElementById(sumId).textContent = selectedDate[trackKey];
+      }
+
+      renderDateStrip('nhi-dates', 'nhi', 'sum-nhi-date');
+      renderDateStrip('sp-dates', 'selfpay', 'sum-sp-date');
+
+      // Top View Switcher (Patient vs Admin)
+      window.switchView = function (view) {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+        document.getElementById('patient-view').classList.toggle('hidden', view === 'admin');
+        document.getElementById('admin-view').classList.toggle('active', view === 'admin');
+        if (view === 'admin') renderAdminTable();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => window.switchView(btn.dataset.view));
+      });
+
+      // Booking Tab Switcher
+      window.switchBookingTab = function (tab) {
+        document.querySelectorAll('.b-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+        document.querySelectorAll('.booking-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById('pane-' + tab).classList.add('active');
+        if (tab === 'lookup') renderLookupList();
+      };
+
+      window.jumpToBooking = function (tab) {
+        window.switchView('patient');
+        window.switchBookingTab(tab);
+        document.getElementById('booking').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      window.selectDoctorAndBook = function (docName) {
+        const track = docName.includes('林昀蓁') ? 'selfpay' : 'nhi';
+        window.jumpToBooking(track);
+        const sel = document.getElementById(track === 'nhi' ? 'nhi-doctor' : 'sp-doctor');
+        if ([...sel.options].some(o => o.value === docName)) {
+          sel.value = docName;
+          sel.dispatchEvent(new Event('change'));
+        }
+        showToast(`已為您選定 ${docName}`);
+      };
+
+      window.quickPickSlot = function (track, docName, timeSlot) {
+        window.jumpToBooking(track);
+        const sel = document.getElementById(track === 'nhi' ? 'nhi-doctor' : 'sp-doctor');
+        if ([...sel.options].some(o => o.value === docName)) {
+          sel.value = docName;
+          sel.dispatchEvent(new Event('change'));
+        }
+        const timeWrap = document.getElementById(track === 'nhi' ? 'nhi-times' : 'sp-times');
+        const targetBtn = [...timeWrap.querySelectorAll('.time-btn:not(.full)')].find(b => b.dataset.time === timeSlot);
+        if (targetBtn) {
+          targetBtn.click();
+        }
+        showToast(`已帶入：${docName}（${timeSlot}）`);
+      };
+
+      // Weekly Schedule Filtering
+      let schedDoc = 'all';
+      let schedType = 'all';
+      function applyScheduleFilters() {
+        document.querySelectorAll('#sched-table .slot-chip').forEach(chip => {
+          const docMatch = schedDoc === 'all' || chip.dataset.doc === schedDoc;
+          const typeMatch = schedType === 'all' || chip.dataset.type === schedType;
+          chip.classList.toggle('dimmed', !(docMatch && typeMatch));
+        });
+      }
+      document.querySelectorAll('#doc-filter-pills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#doc-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          schedDoc = btn.dataset.doc;
+          applyScheduleFilters();
+        });
+      });
+      document.querySelectorAll('#type-filter-pills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#type-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          schedType = btn.dataset.type;
+          applyScheduleFilters();
+        });
+      });
+
+      // NHI Interactions
+      let nhiState = {
+        dept: '家醫整合內科（一般感冒／腸胃）',
+        time: '09:30–10:00'
+      };
+      document.querySelectorAll('#nhi-dept-choices .choice-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('#nhi-dept-choices .choice-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          nhiState.dept = card.dataset.val;
+          document.getElementById('sum-nhi-dept').textContent = nhiState.dept;
+        });
+      });
+      document.getElementById('nhi-doctor').addEventListener('change', (e) => {
+        document.getElementById('sum-nhi-doc').textContent = e.target.value;
+      });
+      document.getElementById('nhi-visit-type').addEventListener('change', (e) => {
+        document.getElementById('sum-nhi-visit').textContent = e.target.value.split('（')[0];
+      });
+      document.querySelectorAll('#nhi-times .time-btn:not(.full)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#nhi-times .time-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          nhiState.time = btn.dataset.time;
+          document.getElementById('sum-nhi-time').textContent = nhiState.time;
+        });
+      });
+      document.querySelectorAll('#nhi-symptoms .chip-check').forEach(ch => {
+        ch.addEventListener('click', () => ch.classList.toggle('active'));
+      });
+
+      // Self-pay Interactions & Live Calculator
+      let spState = {
+        program: '科學體態與代謝減重門診',
+        basePrice: 2200,
+        mins: 45,
+        fasting: true,
+        time: '10:00–10:45'
+      };
+
+      function updateSelfPaySummary() {
+        const activeAddons = [...document.querySelectorAll('#sp-addons .chip-check.active')];
+        const addonTotal = activeAddons.reduce((s, el) => s + Number(el.dataset.price), 0);
+        const addonNames = activeAddons.map(el => el.dataset.addon);
+        const total = spState.basePrice + addonTotal;
+
+        document.getElementById('sum-sp-program').textContent = spState.program;
+        document.getElementById('sum-sp-addons').textContent = addonNames.length ? addonNames.join('、') : '未加選';
+        document.getElementById('sum-sp-mins').textContent = `${spState.mins + (activeAddons.length ? 15 : 0)} 分鐘`;
+        document.getElementById('sum-sp-total').textContent = `NT$ ${total.toLocaleString()}`;
+
+        const prepEl = document.getElementById('sp-prep-preview');
+        if (spState.fasting || addonNames.some(n => n.includes('血液'))) {
+          prepEl.innerHTML = '<strong>動態診前準備提醒</strong>此組合包含代謝／血液指標評估：建議預約時段前<strong>空腹 6–8 小時</strong>（可適量飲用白開水），並攜帶近三個月健檢報告。';
+        } else {
+          prepEl.innerHTML = '<strong>動態診前準備提醒</strong>無需空腹即可前來評估；若有固定服用保健品或處方藥，建議拍照記錄品項供醫師一併檢視。';
+        }
+        return { total, addonNames };
+      }
+
+      document.querySelectorAll('#sp-program-choices .choice-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('#sp-program-choices .choice-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          spState.program = card.dataset.name;
+          spState.basePrice = Number(card.dataset.price);
+          spState.mins = Number(card.dataset.mins);
+          spState.fasting = card.dataset.fasting === 'true';
+          updateSelfPaySummary();
+        });
+      });
+      document.querySelectorAll('#sp-addons .chip-check').forEach(ch => {
+        ch.addEventListener('click', () => {
+          ch.classList.toggle('active');
+          updateSelfPaySummary();
+        });
+      });
+      document.getElementById('sp-doctor').addEventListener('change', (e) => {
+        document.getElementById('sum-sp-doc').textContent = e.target.value;
+      });
+      document.querySelectorAll('#sp-times .time-btn:not(.full)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sp-times .time-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          spState.time = btn.dataset.time;
+          document.getElementById('sum-sp-time').textContent = spState.time;
+        });
+      });
+
+      // Submit NHI Booking
+      document.getElementById('form-nhi').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nhi-name').value.trim();
+        const phone = document.getElementById('nhi-phone').value.trim();
+        const doctor = document.getElementById('nhi-doctor').value;
+        const visitType = document.getElementById('nhi-visit-type').value;
+        const notify = document.getElementById('nhi-notify').value;
+        const syms = [...document.querySelectorAll('#nhi-symptoms .chip-check.active')].map(x => x.dataset.sym);
+        const code = 'SY-NHI-' + String(Math.floor(1000 + Math.random() * 9000));
+
+        const record = {
+          id: code,
+          track: 'nhi',
+          name,
+          phone,
+          doctor,
+          item: nhiState.dept + (syms.length ? `（${syms.join('、')}）` : ''),
+          date: selectedDate.nhi,
+          time: nhiState.time,
+          feeText: '掛號費 NT$ 200（現場健保卡報到）',
+          amount: 200,
+          paymentNote: notify,
+          status: '已確認預約',
+          prep: '請攜帶健保卡於預約梯次前 10 分鐘至櫃檯插卡報到。'
+        };
+        bookings.unshift(record);
+        saveBookings(bookings);
+
+        const rc = document.getElementById('receipt-nhi');
+        rc.innerHTML = `
+          <div class="receipt-head">
+            <div>
+              <strong style="font-size:1.05rem;color:var(--success);">✓ 健保門診線上掛號成功</strong>
+              <div style="font-size:0.84rem;color:var(--ink);">已同步寫入「我的預約查詢」及「診所櫃檯排程」</div>
+            </div>
+            <span class="receipt-code">${code}</span>
+          </div>
+          <div class="receipt-grid">
+            <div><strong>就診人：</strong>${name}（${phone}）</div>
+            <div><strong>預約醫師：</strong>${doctor}</div>
+            <div><strong>門診類別：</strong>${nhiState.dept}</div>
+            <div><strong>就診身分：</strong>${visitType}</div>
+            <div><strong>看診時間：</strong>${selectedDate.nhi} ${nhiState.time}</div>
+            <div><strong>通知方式：</strong>${notify}</div>
+          </div>
+          <div class="receipt-prep"><strong>報到須知：</strong>${record.prep}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('lookup-phone').value='${phone}';switchBookingTab('lookup')">至預約查詢管理</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchView('admin')">前往櫃檯後台查看同步狀態 →</button>
+          </div>
+        `;
+        rc.classList.add('show');
+        rc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('健保門診預約成功！');
+      });
+
+      // Submit Self-pay Booking
+      document.getElementById('form-selfpay').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('sp-name').value.trim();
+        const phone = document.getElementById('sp-phone').value.trim();
+        const doctor = document.getElementById('sp-doctor').value;
+        const room = document.getElementById('sp-room').value;
+        const payment = document.getElementById('sp-payment').value;
+        const report = document.getElementById('sp-report').value;
+        const { total, addonNames } = updateSelfPaySummary();
+        const code = 'SY-VIP-' + String(Math.floor(1000 + Math.random() * 9000));
+        const hasDeposit = payment.includes('預付訂金');
+        const prepText = (spState.fasting || addonNames.some(n => n.includes('血液')))
+          ? '預約前請空腹 6–8 小時（可飲用白開水），並攜帶近三個月內健康檢查報告。'
+          : '無需空腹；若有長期服用之藥物或營養品，建議拍照帶至診間與醫師討論。';
+
+        const record = {
+          id: code,
+          track: 'selfpay',
+          name,
+          phone,
+          doctor,
+          item: spState.program + (addonNames.length ? ` ＋ ${addonNames.join('、')}` : ''),
+          date: selectedDate.selfpay,
+          time: spState.time,
+          feeText: `NT$ ${total.toLocaleString()}（${hasDeposit ? '預付訂金 NT$500' : '現場付款'}）`,
+          amount: total,
+          paymentNote: `${room}｜${report}`,
+          status: hasDeposit ? '已付訂金保留' : '已確認預約',
+          prep: prepText
+        };
+        bookings.unshift(record);
+        saveBookings(bookings);
+
+        const rc = document.getElementById('receipt-selfpay');
+        rc.innerHTML = `
+          <div class="receipt-head">
+            <div>
+              <strong style="font-size:1.05rem;color:var(--success);">✓ 自費專診預約完成（專屬時段已保留）</strong>
+              <div style="font-size:0.84rem;color:var(--ink);">專人將於開診時段發送 LINE 診前導引與定位資訊</div>
+            </div>
+            <span class="receipt-code">${code}</span>
+          </div>
+          <div class="receipt-grid">
+            <div><strong>預約貴賓：</strong>${name}（${phone}）</div>
+            <div><strong>主治醫師：</strong>${doctor}</div>
+            <div><strong>專診項目：</strong>${record.item}</div>
+            <div><strong>專屬時段：</strong>${selectedDate.selfpay} ${spState.time}</div>
+            <div><strong>參考費用：</strong>NT$ ${total.toLocaleString()}</div>
+            <div><strong>保留方式：</strong>${payment}</div>
+          </div>
+          <div class="receipt-prep"><strong>專屬診前準備清單：</strong>${prepText}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent btn-sm" onclick="document.getElementById('lookup-phone').value='${phone}';switchBookingTab('lookup')">至預約查詢管理</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchView('admin')">前往櫃檯後台查看同步狀態 →</button>
+          </div>
+        `;
+        rc.classList.add('show');
+        rc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('自費專診預約已保留！');
+      });
+
+      // Lookup & Cancel
+      window.renderLookupList = function () {
+        const phone = document.getElementById('lookup-phone').value.trim();
+        const listEl = document.getElementById('lookup-results');
+        const matched = phone ? bookings.filter(b => b.phone.includes(phone)) : bookings;
+        if (!matched.length) {
+          listEl.innerHTML = `<div class="record-card"><div>查無手機號碼「${phone}」的預約紀錄，您可先於前方頁籤建立測試預約，或輸入示範號碼 <strong>0912345678</strong>。</div></div>`;
+          return;
+        }
+        listEl.innerHTML = matched.map(b => {
+          const stClass = b.status === '已取消' ? 'st-cancelled' : (b.status === '已報到' ? 'st-checked' : (b.status.includes('訂金') ? 'st-deposit' : 'st-confirmed'));
+          const trackTag = b.track === 'selfpay' ? '<span class="badge-pill tag-self">自費專診</span>' : '<span class="badge-pill tag-nhi">健保門診</span>';
+          return `
+            <div class="record-card">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                  ${trackTag}
+                  <strong class="num" style="font-size:0.9rem;">${b.id}</strong>
+                  <span class="status-badge ${stClass}">${b.status}</span>
+                </div>
+                <div style="font-weight:700;font-size:1rem;">${b.item} — ${b.doctor}</div>
+                <div style="font-size:0.84rem;color:var(--muted);margin-top:2px;">
+                  預約人：${b.name}（${b.phone}）｜時間：${b.date} ${b.time}｜${b.feeText}
+                </div>
+                <div style="font-size:0.8rem;color:var(--warn);margin-top:4px;">診前提醒：${b.prep}</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                ${b.status !== '已取消' ? `<button type="button" class="btn btn-outline btn-sm" onclick="cancelBooking('${b.id}')">線上取消</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      window.cancelBooking = function (id) {
+        bookings = bookings.map(b => b.id === id ? { ...b, status: '已取消' } : b);
+        saveBookings(bookings);
+        renderLookupList();
+        renderAdminTable();
+        showToast(`已取消預約 ${id}`);
+      };
+
+      // Admin View
+      document.querySelectorAll('#admin-filter-pills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#admin-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          adminFilter = btn.dataset.af;
+          renderAdminTable();
+        });
+      });
+
+      window.updateAdminStatus = function (id, newStatus) {
+        bookings = bookings.map(b => b.id === id ? { ...b, status: newStatus } : b);
+        saveBookings(bookings);
+        renderAdminTable();
+        showToast(`櫃檯狀態更新：${id} → ${newStatus}`);
+      };
+
+      function renderAdminTable() {
+        const activeList = bookings.filter(b => b.status !== '已取消');
+        const nhiCount = activeList.filter(b => b.track === 'nhi').length;
+        const selfCount = activeList.filter(b => b.track === 'selfpay').length;
+        const selfRev = activeList.filter(b => b.track === 'selfpay').reduce((s, b) => s + (b.amount || 0), 0);
+
+        document.getElementById('kpi-total').textContent = activeList.length;
+        document.getElementById('kpi-nhi').textContent = nhiCount;
+        document.getElementById('kpi-self').textContent = selfCount;
+        document.getElementById('kpi-rev').textContent = `NT$ ${selfRev.toLocaleString()}`;
+
+        const rows = bookings.filter(b => adminFilter === 'all' || b.track === adminFilter);
+        document.getElementById('admin-tbody').innerHTML = rows.map(b => {
+          const stClass = b.status === '已取消' ? 'st-cancelled' : (b.status === '已報到' ? 'st-checked' : (b.status.includes('訂金') ? 'st-deposit' : 'st-confirmed'));
+          const trackTag = b.track === 'selfpay' ? '<span class="badge-pill tag-self">自費</span>' : '<span class="badge-pill tag-nhi">健保</span>';
+          return `
+            <tr>
+              <td class="num"><strong>${b.id}</strong></td>
+              <td>${trackTag}</td>
+              <td><strong>${b.name}</strong><br><small style="color:var(--muted);" class="num">${b.phone}</small></td>
+              <td><strong>${b.doctor}</strong><br><small style="color:var(--muted);">${b.item}</small></td>
+              <td class="num">${b.date}<br><strong>${b.time}</strong></td>
+              <td>${b.feeText}</td>
+              <td><span class="status-badge ${stClass}">${b.status}</span></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="updateAdminStatus('${b.id}','已報到')">報到</button>
+                  ${b.track === 'selfpay' ? `<button type="button" class="btn btn-outline btn-sm" onclick="updateAdminStatus('${b.id}','已付訂金保留')">收訂</button>` : ''}
+                  <button type="button" class="btn btn-outline btn-sm" onclick="showToast('已模擬發送 LINE 診前提醒給 ${b.name}')">發 LINE</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Initialize lookup list & selfpay summary
+      updateSelfPaySummary();
+      renderLookupList();
+    })();
+  </script>
+</body>
+</html>
